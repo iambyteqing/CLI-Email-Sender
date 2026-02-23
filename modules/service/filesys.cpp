@@ -4,7 +4,7 @@
 #include <vector>
 #include "../includes/colors.h"
 
-bool filesystemready = false;
+static bool filesystemready = false;
 managefilesystem::managefilesystem() {
     clearConsole();
     if (filesystemready) return;
@@ -14,19 +14,19 @@ managefilesystem::managefilesystem() {
     do {
         std::cout
             << Color::brightGreen << "=============================================" << Color::reset << std::endl
-            << Color::brightBlue << "      $ECHO: " << Color::brightGreen << "ECHOMAIL SYSTEM FILE CHECK      " << std::endl
+            << Color::brightBlue << "$ECHO: " << Color::brightGreen << "ECHOMAIL SYSTEM FILE CHECK      " << std::endl
             << Color::brightGreen << "=============================================" << Color::reset << std::endl
             << Color::brightRed << "[1] " << Color::brightGreen << "DESKTOP\n"
             << Color::brightRed << "[2] " << Color::brightGreen << "DOWNLOADS\n"
             << Color::brightRed << "[3] " << Color::brightGreen << "DOCUMENTS\n"
-            << Color::brightGreen << "CHOOSE PARENT DIRECTORY [0 EXIT]: " << Color::reset;
+            << Color::brightGreen << "CHOOSE A DIRECTORY [0 EXIT]: " << Color::reset;
         std::cin >> c;
         switch (c) {
         case '0':
             clearConsole();
             std::cout
                 << Color::brightGreen
-                << "[INF] TERMINATING PROGRAM IN 2 SECONDS...\n"
+                << "[INF] TERMINATING PROGRAM...\n"
                 << Color::reset;
             delay(2);
             clearConsole();
@@ -42,15 +42,15 @@ managefilesystem::managefilesystem() {
             root = "Documents";
             break;
         default:
-            std::cout << "\033[91m[WAR] INVALID INPUT! PLEASE TRY AGAIN.\033[0m" << std::endl;
+            std::cout << Color::brightRed << "[WAR] INVALID INPUT! PLEASE TRY AGAIN." << Color::reset << std::endl;
             delay(2);
             clearConsole();
             continue;
         }
-        std::cout << "\033[92m\033[1mSET OR GET FILE PROJECT BY NAME: \033[0m";
+        std::cout << Color::brightGreen << Color::bold << "CHOOSE OR CREATE PROJECT FILENAME: " << Color::reset;
         std::cin >> project;
         if (project.empty()) {
-            std::cout << "\033[91m[WAR] CANNOT BE EMPTY! PLEASE TRY AGAIN.\033[0m" << std::endl;
+            std::cout << Color::brightRed << "[WAR] CANNOT BE EMPTY! PLEASE TRY AGAIN." << Color::reset << std::endl;
             delay(2);
             clearConsole();
             continue;

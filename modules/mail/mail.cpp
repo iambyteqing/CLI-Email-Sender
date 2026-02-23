@@ -1,8 +1,9 @@
 #include "mail.h"
+#include "../includes/colors.h"
+#include "../includes/errorConsole.h"
 namespace fs = std::filesystem;
-void tester() {
+void tester() {}
 
-}
 void mailsystem::extract(const std::string text, std::unordered_set<std::string>& results) {
     std::smatch match;
     const std::regex emailPattern(R"(([\w\.-]+)@([\w\.-]+)\.([a-zA-Z]{2,}))");
@@ -18,34 +19,38 @@ void mailsystem::extract(const std::string text, std::unordered_set<std::string>
 bool mailsystem::mailconstant() {}
 bool mailsystem::mailvariable() {}
 bool mailsystem::smtptester() {
-    if (!prepareSMTPTesterFiles()) return false;
+    if (!prepareSMTPTesterFiles()) {
+        ConsoleError(222);
+        return false;
+    }
     fs::path filepath = fs::path(homedir) / "SMTP TESTER";
     std::ifstream read(filepath / "raw.txt");
-    if (!read) return false;
+    if (!read) {
+        ConsoleError(223);
+        return false; 
+    }
     std::string data;
     std::set<std::string> localset;
     while (std::getline(read, data)) {
         if (data.empty()) continue;
         localset.insert(data);
     }
-    (localset.size() > 10) ?
-        std::cout << "[INF] " << localset.size()
-        << " SMTP ON FILE\nUSE MULTIPLE THREADS FOR SPEED\n" :
-        std::cout << "[INF] " << localset.size() << " SMTP ON FILE\n";
-    size_t maxThreads = std::thread::hardware_concurrency();
-    delay(3);
     clearConsole();
-    std::cout << "[INF] YOUR DEVICE HAS TOTAL NUMBER OF " << maxThreads << " THREADS\n";
-    std::cout << "CHOOSE NUMBER OF THREADS TO USE (MIN 2, MAX)" << maxThreads - 1 << std::endl;
+    size_t maxThreads = std::thread::hardware_concurrency();
+    std::cout << Color::brightBlue << "[INF] MULTITHREADING IS RECOMMENDED FOR SPEED\n";
+    std::cout << "[INF] " << localset.size() << " SMTP ON FILE.\n";
+    std::cout << "[INF] YOU HAVE " << maxThreads << " THREADS AVAILABLE ON PC\n";
+    std::cout << "CHOOSE NUMBER OF THREADS TO USE (MIN 4, MAX " << maxThreads - 2 << ")" << Color::reset << std::endl;
     size_t threads = 0;
     std::cin >> threads;
-    threads = (threads < 2 || threads > maxThreads - 1) ? 2 : maxThreads / 2;
+    threads = (threads < 2 || threads > maxThreads - 2) ? 2 : maxThreads / 2;
     size_t chunkSize = localset.size() / threads;
     std::unordered_set<std::string> results;
     std::mutex resultsMutex;
 
     return false;
 }
+
 bool mailsystem::extractor() {
     clearConsole();
     servicedisplay("EMAIL EXTRACTOR");
@@ -92,10 +97,7 @@ bool mailsystem::extractor() {
         size_t end = (i == numThreads - 1) ? fileSize : (i + 1) * chunkSize;
         while (end < fileSize && data[end] != ' ' && data[end] != '\n') ++end;
         std::string chunk = data.substr(start, end - start);
-        threads.emplace_back(&mailsystem::extract,
-            this,
-            chunk,
-            std::ref(results));
+        threads.emplace_back(&mailsystem::extract, this, chunk, std::ref(results));
     }
     for (auto& t : threads) t.join();
     std::ofstream write(filepath / "extracted.txt");
@@ -114,6 +116,7 @@ bool mailsystem::extractor() {
     delay(3);
     return true;
 }
+
 bool mailsystem::sorter() {
     if (!prepareSorterFiles()) return false;
     fs::path filepath = fs::path(homedir) / "SORTER";

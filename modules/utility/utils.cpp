@@ -63,23 +63,3 @@ void GeneralUtility::servicedisplay(const std::string title) {
         << "   ECHOMAIL V2 " << title << std::endl
         << "====================================\n";
 }
-bool GeneralUtility::errormessage(size_t code) {
-    switch (code) {
-    case 324:
-        std::cerr << "[ERR] PEOGRAM FAILED TO CREATE ROOT DIRECTORY.\n";
-        break;
-    case 325:
-        std::cerr << "[ERR] PEOGRAM FAILED TO CREATE PROJECT DIRECTORY\n";
-        break;
-    case 326:
-        std::cerr << "[ERR] PEOGRAM FAILED TO READ FROM FILE\n";
-        break;
-    case 327:
-        std::cerr << "[ERR] PEOGRAM FAILED TO WRITE TO FILE\n";
-        break;
-    default:
-        std::cerr << "[ERR] UNKNWON ERROR CODE...\n";
-        break;
-    }
-    return false;
-}
