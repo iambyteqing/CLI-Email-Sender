@@ -46,6 +46,15 @@ inline bool makedirectory(const std::string& dirpath, const std::string& directo
     return true;
 }
 
+bool makeprogramfiles(const fs::path& filepath, const std::vector<std::string>& files) {
+    for (const auto& f : files) {
+        fs::path path = fs::path(filepath) / f;
+        std::ofstream create(path, std::ios::app);
+        if (!create) return false;
+    }
+    return true;
+}
+
 inline void clearConsole() {
 #ifdef _WIN32
     system("cls");
