@@ -6,6 +6,8 @@
 #include <filesystem>
 #include <thread>
 #include <chrono>
+#include <type_traits>
+
 namespace fs = std::filesystem;
 
 static std::string parent;
@@ -65,6 +67,35 @@ inline void clearConsole() {
 
 inline void delay(int seconds) {
     std::this_thread::sleep_for(std::chrono::seconds(seconds));
+}
+
+
+template <typename fillContainer>
+inline bool fillContainer(fillContainer& c, const std::filesystem::path& path) {
+    std::ifstream file(path);
+    if (!file.is_open()) return false;
+    std::string value;
+    while (std::getline(file, value)) {
+        if constexpr (requires { c.push_back(value); }) {
+            c.push_back(value);
+        }
+        else {
+            c.insert(value);
+        }
+    }
+    file.close();
+    return true;
+}
+
+template <typename pullContainer>
+inline bool extractContainer(pullContainer& c, const std::filesystem::path& path) {
+    std::fstream file(path, std::ios::app);
+    if (!file.is_open()) return false;
+    for (const auto& f : c) {
+        file << f << "\n";
+    }
+    file.close();
+    return true;
 }
 
 #endif
