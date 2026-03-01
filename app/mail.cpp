@@ -21,9 +21,10 @@ bool sorter() {
         else {
             container = std::unordered_set<std::string>{};
         }
-        if (fillContainer(container, raw)) {
-            extractContainer(container, sort);
+        if (!fillContainer(container, raw)) {
+            return false;
         }
+        extractContainer(container, sort);
         return true;
     }
 }
