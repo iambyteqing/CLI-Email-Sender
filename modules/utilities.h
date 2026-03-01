@@ -39,7 +39,7 @@ inline bool makedirectory(const std::string& dirpath, const std::string& directo
     std::error_code ec;
     fs::create_directories(dir, ec);
     if (ec) {
-        std::cerr << "FAILED TO CREATE DIRECTORY: " << directory << "\n";
+        // std::cerr << "FAILED TO CREATE DIRECTORY: " << directory << "\n";
         std::cerr << "ERROR: " << ec.message() << "\n";
         return false;
     }
