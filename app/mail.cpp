@@ -61,16 +61,14 @@ bool sorter() {
                 std::cerr << Color::brightRed << "[ERR] SORTER FAILED TO WRITE RESULTS OF " << domainUpper << " TO FILE\n" << Color::reset;
                 continue;
             }
-            size_t linecount = 0;
             for (const auto& entry : entries) {
                 outFile << entry << "\n";
-                linecount++;
             }
             domainCount++;
             totalLines += entries.size();
             std::cout
                 << Color::brightGreen
-                << "[INF] TOTAL NUMBER OF EMAILS FROM " << domainUpper << " IS " << linecount
+                << "[INF] TOTAL NUMBER OF EMAILS FROM " << domainUpper << " IS " << entries.size()
                 << Color::reset << std::endl;
         }
         std::cout << Color::brightGreen << "[INF] SORTED TOTAL OF " << totalLines << " EMAILS FROM " << domainCount << " DOMAINS" << Color::reset;
