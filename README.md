@@ -46,8 +46,8 @@ A fast, cross-platform email utility written in C++ for sending bulk emails, sor
 ### Build
 
 ```bash
-git clone https://github.com/yourname/emailsender.git
-cd emailsender
+git clone https://github.com/iambyteqing/CLI-Email-Sender.git
+cd CLI-Email-Sender
 mkdir build && cd build
 cmake ..
 make
