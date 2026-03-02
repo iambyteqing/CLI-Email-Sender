@@ -70,3 +70,8 @@ bool sorter() {
         return true;
     }
 }
+bool extractor() {
+    if (!prepareExtractorFiles()) return false;
+    fs::path raw = fs::path(parent) / "EXTRACTOR" / "raw.txt";
+    fs::path sort = fs::path(parent) / "EXTRACTOR" / "extracted.txt";
+}
