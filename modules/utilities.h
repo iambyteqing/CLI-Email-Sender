@@ -89,12 +89,17 @@ inline bool fillContainer(fillContainer& c, const std::filesystem::path& path) {
 
 template <typename pullContainer>
 inline bool extractContainer(pullContainer& c, const std::filesystem::path& path) {
+    int count = 0;
     std::fstream file(path, std::ios::app);
     if (!file.is_open()) return false;
     for (const auto& f : c) {
         file << f << "\n";
+        count++;
     }
     file.close();
+    count < 2 ?
+        std::cout << Color::brightGreen << "[INF] TOTAL EMAILS SORTED IS " << count << " EMAIL\n" << Color::reset :
+        std::cout << Color::brightGreen << "[INF] TOTAL EMAILS SORTED ARE " << count << " EMAILS\n" << Color::reset;
     return true;
 }
 
