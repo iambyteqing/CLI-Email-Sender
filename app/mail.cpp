@@ -1,5 +1,16 @@
 #include "mail.h"
-
+void extract(const std::string& text, std::unordered_set<std::string>& results, std::mutex& resultsMutex) {
+    static const std::regex emailPattern(R"(([\w\.-]+)@([\w\.-]+)\.([a-zA-Z]{2,}))");
+    std::unordered_set<std::string> localset;
+    auto start = text.cbegin();
+    std::smatch match;
+    while (std::regex_search(start, text.cend(), match, emailPattern)) {
+        localset.insert(match[0]);
+        start = match.suffix().first;
+    }
+    std::lock_guard<std::mutex> lock(resultsMutex);
+    results.insert(localset.begin(), localset.end());
+}
 bool sorter() {
     if (preparesorterfiles()) return false;
     fs::path raw = fs::path(parent) / "SORTER" / "raw.txt";
@@ -82,5 +93,76 @@ bool sorter() {
 bool extractor() {
     if (!prepareExtractorFiles()) return false;
     fs::path raw = fs::path(parent) / "EXTRACTOR" / "raw.txt";
-    fs::path sort = fs::path(parent) / "EXTRACTOR" / "extracted.txt";
+    fs::path out = fs::path(parent) / "EXTRACTOR" / "extracted.txt";
+
+    std::ifstream inputfile(raw, std::ios::binary);
+    if (!inputfile) return false;
+
+    inputfile.seekg(0, std::ios::end);
+    size_t fileSize = static_cast<size_t>(inputfile.tellg());
+    inputfile.seekg(0, std::ios::beg);
+    std::string data(fileSize, '\0');
+    inputfile.read(&data[0], fileSize);
+    inputfile.close();
+
+    size_t numThreads = 2;
+
+    if (fileSize > 2 * 1024 * 1024) {
+        size_t maxThreads = std::thread::hardware_concurrency();
+        if (maxThreads <= 2) maxThreads = 4;
+
+        do {
+            std::cout << Color::brightGreen
+                << "[INF] DATA SIZE FOUND IS ABOVE 2MB.\n"
+                << "[INF] MULTITHREADING IS RECOMMENDED.\n"
+                << "[INF] YOUR CPU SUPPORTS UP TO " << maxThreads << " THREADS.\n"
+                << "SPECIFY NUMBER OF THREADS (MIN 2, MAX " << maxThreads - 2 << "): " << Color::reset;
+            std::cin >> numThreads;
+            if (std::cin.fail() || numThreads < 2 || numThreads > maxThreads - 2) {
+                std::cin.clear();
+                std::cin.ignore(10000, '\n');
+                clearConsole();
+                std::cout << Color::brightRed << "[ERR] INVALID INPUT. USE BETWEEN 2 AND " << maxThreads - 2 << " THREADS.\n" << Color::reset;
+                delay(2);
+                clearConsole();
+                numThreads = 0;
+            }
+        } while (numThreads < 2 || numThreads > maxThreads - 2);
+    }
+
+    clearConsole();
+    std::cout << Color::brightGreen << "[INF] EMAIL EXTRACTOR RUNNING, USING " << numThreads << " THREADS...\n" << Color::reset;
+
+    size_t chunkSize = fileSize / numThreads;
+    std::vector<std::thread> threads;
+    std::unordered_set<std::string> results;
+    std::mutex resultsMutex;
+
+    for (size_t i = 0; i < numThreads; ++i) {
+        size_t start = i * chunkSize;
+        size_t end = (i == numThreads - 1) ? fileSize : (i + 1) * chunkSize;
+
+        while (end < fileSize && data[end] != '\n') ++end;
+        if (end < fileSize) ++end;
+
+        std::string chunk = data.substr(start, end - start);
+        threads.emplace_back(extract, chunk, std::ref(results), std::ref(resultsMutex));
+    }
+
+    for (auto& t : threads) t.join();
+
+    std::ofstream outputfile(out);
+    if (!outputfile) {
+        std::cout << Color::brightRed << "[ERR] FAILED TO WRITE EXTRACTED RESULTS TO FILE.\n" << Color::reset;
+        delay(1);
+        return false;
+    }
+
+    for (const auto& email : results) {
+        outputfile << email << "\n";
+    }
+    outputfile.close();
+
+    std::cout << Color::brightGreen << "[INF] " << results.size() << " TOTAL EMAILS EXTRACTED SUCCESSFULLY.\n" << Color::reset;
+    return true;
 }

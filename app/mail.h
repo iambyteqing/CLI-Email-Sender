@@ -1,5 +1,10 @@
 #include <iostream>
 #include <set>
+#include <thread>
+#include <vector>
+#include <queue>
+#include <mutex>
+#include <regex>
 #include <unordered_set>
 #include <variant>
 #include "modules/consoleColorsNFormat.h"
@@ -7,7 +12,7 @@
 #ifndef MAIL_H
 #define MAIL_H
 
-
+inline std::mutex mtx;
 // # SORTER DIRECTORY
 static bool preparesorterfiles() {
     if (!makedirectory(parent, "SORTER")) {
