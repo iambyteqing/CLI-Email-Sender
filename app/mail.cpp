@@ -51,23 +51,34 @@ bool sorter() {
         fs::create_directories(sorterDir);
         size_t domainCount = 0;
         size_t totalLines = 0;
+
         for (const auto& [domain, entries] : domainMap) {
             fs::path domainFile = sorterDir / (domain + ".txt");
             std::ofstream outFile(domainFile, std::ios::app);
+            std::string domainUpper = domain;
+            std::transform(domainUpper.begin(), domainUpper.end(), domainUpper.begin(), ::toupper);
             if (!outFile.is_open()) {
-                std::string domainUpper = domain;
-                std::transform(domainUpper.begin(), domainUpper.end(), domainUpper.begin(), ::toupper);
                 std::cerr << Color::brightRed << "[ERR] SORTER FAILED TO WRITE RESULTS OF " << domainUpper << " TO FILE\n" << Color::reset;
                 continue;
             }
+            size_t linecount = 0;
             for (const auto& entry : entries) {
                 outFile << entry << "\n";
+                linecount++;
             }
             domainCount++;
             totalLines += entries.size();
+            std::cout
+                << Color::brightGreen
+                << "[INF] TOTAL NUMBER OF EMAILS FROM " << domainUpper << " IS " << linecount
+                << Color::reset << std::endl;
         }
-        std::cout << Color::brightGreen << "[INF] TOTAL EMAILS SORTED ARE " << domainCount << " EMAILS\n" << Color::reset;
+        std::cout << Color::brightGreen << "[INF] SORTED TOTAL OF " << totalLines << " EMAILS FROM " << domainCount << " DOMAINS" << Color::reset;
         return true;
+    }
+    else {
+        std::cerr << Color::brightRed << "[ERR] INCORRECT ENTRY, PLEASE TRY AGAIN" << Color::reset << std::endl;
+        return false;
     }
 }
 bool extractor() {
