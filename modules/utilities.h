@@ -48,7 +48,7 @@ inline bool makedirectory(const std::string& dirpath, const std::string& directo
     return true;
 }
 
-bool makeprogramfiles(const fs::path& filepath, const std::vector<std::string>& files) {
+inline bool makeprogramfiles(const fs::path& filepath, const std::vector<std::string>& files) {
     for (const auto& f : files) {
         fs::path path = fs::path(filepath) / f;
         std::ofstream create(path, std::ios::app);
@@ -70,12 +70,13 @@ inline void delay(int seconds) {
 }
 
 
-template <typename fillContainer>
-inline bool fillContainer(fillContainer& c, const std::filesystem::path& path) {
+template <typename Container>
+inline bool fillContainer(Container& c, const std::filesystem::path& path) {
     std::ifstream file(path);
     if (!file.is_open()) return false;
     std::string value;
     while (std::getline(file, value)) {
+        if (value.empty()) continue;
         if constexpr (requires { c.push_back(value); }) {
             c.push_back(value);
         }
@@ -83,24 +84,15 @@ inline bool fillContainer(fillContainer& c, const std::filesystem::path& path) {
             c.insert(value);
         }
     }
-    file.close();
     return true;
 }
 
-template <typename pullContainer>
-inline bool extractContainer(pullContainer& c, const std::filesystem::path& path) {
-    int count = 0;
-    std::fstream file(path, std::ios::app);
-    if (!file.is_open()) return false;
+template <typename Container>
+inline void extractContainer(Container& c, const std::filesystem::path& path) {
+    std::ofstream file(path);
     for (const auto& f : c) {
         file << f << "\n";
-        count++;
     }
-    file.close();
-    count < 2 ?
-        std::cout << Color::brightGreen << "[INF] TOTAL EMAILS SORTED IS " << count << " EMAIL\n" << Color::reset :
-        std::cout << Color::brightGreen << "[INF] TOTAL EMAILS SORTED ARE " << count << " EMAILS\n" << Color::reset;
-    return true;
 }
 
 #endif

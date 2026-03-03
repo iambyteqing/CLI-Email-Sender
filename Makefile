@@ -1,18 +1,20 @@
 E = g++
-EFLAG = -std=c++17 \
+EFLAG = -std=c++20 \
         -stdlib=libc++ \
-        -Imodules/includes \
-        -Imodules/service \
-        -Imodules/utility \
-        -Imodules/mail 
+        -Imodules \
+        -Iapp \
+        -MMD -MP
 
 SOURCE = \
 main.cpp \
-modules/service/filesys.cpp \
-modules/utility/utils.cpp \
-modules/mail/mail.cpp
+app/mail.cpp
 
 APP = echomail
+
+OBJECTS = $(SOURCE:.cpp=.o)
+DEPS    = $(SOURCE:.cpp=.d)
+
+-include $(DEPS)
 
 UNAME_S := $(shell uname -s)
 
@@ -32,4 +34,4 @@ all:
 
 clean:
 	@echo "Cleaning and removing previous build..."
-	rm -f $(APP)
+	rm -f $(APP) $(OBJECTS) $(DEPS)

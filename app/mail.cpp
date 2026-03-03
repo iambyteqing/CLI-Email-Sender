@@ -19,10 +19,11 @@ bool sorter() {
     std::cout << Color::brightGreen << "1 REMOVE DUPLICATES ONLY \n2 SORT BY DOMAIN \nCHOOSE OPERATION [0 TO EXIT]: ";
     std::cin >> x;
     if (x == 0) return true;
+
     if (x == 1) {
         char c;
         std::variant<std::set<std::string>, std::unordered_set<std::string>> container;
-        std::cout << Color::brightGreen << "[INF] DO YOU WANT DATA SORTED ALPABETICAL ORDER? (Y/N)\n ";
+        std::cout << Color::brightGreen << "[INF] DO YOU WANT DATA SORTED ALPHABETICAL ORDER? (Y/N)\n ";
         std::cin >> c;
         if (c == 'y' || c == 'Y') {
             container = std::set<std::string>{};
@@ -30,12 +31,13 @@ bool sorter() {
         else {
             container = std::unordered_set<std::string>{};
         }
-        if (!fillContainer(container, raw)) {
+        if (!std::visit([&](auto& col) { return fillContainer(col, raw); }, container)) {
             return false;
         }
-        extractContainer(container, sort);
+        std::visit([&](auto& col) { extractContainer(col, sort); }, container);
         return true;
     }
+
     if (x == 2) {
         std::ifstream inFile(raw);
         if (!inFile.is_open()) {
@@ -58,6 +60,7 @@ bool sorter() {
             domainMap[domain].push_back(line);
         }
         inFile.close();
+
         fs::path sorterDir = fs::path(parent) / "SORTER" / "domains";
         fs::create_directories(sorterDir);
         size_t domainCount = 0;
@@ -82,15 +85,15 @@ bool sorter() {
                 << "[INF] TOTAL NUMBER OF EMAILS FROM " << domainUpper << " IS " << entries.size()
                 << Color::reset << std::endl;
         }
-        std::cout << Color::brightGreen << "[INF] SORTED TOTAL OF " << totalLines << " EMAILS FROM " << domainCount << " DOMAINS" << Color::reset;
+        std::cout << Color::brightGreen << "[INF] SORTED TOTAL OF " << totalLines << " EMAILS FROM " << domainCount << " DOMAINS\n" << Color::reset;
         return true;
     }
-    else {
-        std::cerr << Color::brightRed << "[ERR] INCORRECT ENTRY, PLEASE TRY AGAIN" << Color::reset << std::endl;
-        return false;
-    }
+
+    std::cerr << Color::brightRed << "[ERR] INCORRECT ENTRY, PLEASE TRY AGAIN\n" << Color::reset;
+    return false;
 }
 bool extractor() {
+
     if (!prepareExtractorFiles()) return false;
     fs::path raw = fs::path(parent) / "EXTRACTOR" / "raw.txt";
     fs::path out = fs::path(parent) / "EXTRACTOR" / "extracted.txt";
@@ -165,4 +168,11 @@ bool extractor() {
 
     std::cout << Color::brightGreen << "[INF] " << results.size() << " TOTAL EMAILS EXTRACTED SUCCESSFULLY.\n" << Color::reset;
     return true;
+}
+bool smtptester() {
+    if (!prepareSmtpTexterFiles()) return false;
+    fs::path raw = fs::path(parent) / "SMTP TESTER" / "raw.txt";
+    fs::path live = fs::path(parent) / "SMTP TESTER" / "live";
+    fs::path fail = fs::path(parent) / "SMTP TESTER" / "failed.txt";
+    return false;
 }

@@ -7,14 +7,17 @@
 #include <regex>
 #include <unordered_set>
 #include <variant>
-#include "modules/consoleColorsNFormat.h"
-#include "modules/utilities.h"
+#include "../modules/consoleColorsNFormat.h"
+#include "../modules/utilities.h"
 #ifndef MAIL_H
 #define MAIL_H
 
 inline std::mutex mtx;
 // # SORTER DIRECTORY
-static bool preparesorterfiles() {
+bool smtptester();
+bool sorter();
+bool extractor();
+inline bool preparesorterfiles() {
     if (!makedirectory(parent, "SORTER")) {
         std::cerr << Color::brightRed << "[ERR] SORTER FOLDER FAILED TO INITIALIZE\n";
         return false;
@@ -29,7 +32,7 @@ static bool preparesorterfiles() {
 }
 
 // # EXTRACTOR DIRECTORY
-static bool prepareExtractorFiles() {
+inline bool prepareExtractorFiles() {
     if (!makedirectory(parent, "EXTRACTOR")) {
         std::cerr << Color::brightRed << "[ERR] EXTRACTOR FOLDER FAILED TO INITIALIZE\n" << Color::reset;
         return false;
@@ -44,7 +47,7 @@ static bool prepareExtractorFiles() {
 }
 
 // # SMTP TESTER DIRECTORY
-static bool prepareSmtpTexterFiles() {
+inline bool prepareSmtpTexterFiles() {
     if (!makedirectory(parent, "SMTP TESTER")) {
         std::cerr << Color::brightRed << "[ERR] SMTP TESTER FOLDER FAILED TO INITIALIZE\n" << Color::reset;
         return false;
@@ -59,7 +62,7 @@ static bool prepareSmtpTexterFiles() {
 }
 
 // # EMAIL SENDER DIRECTORY
-static bool prepareEmailSenderFiles(const std::string& type) {
+inline bool prepareEmailSenderFiles(const std::string& type) {
     if (!makedirectory(parent, "EMAIL SENDER")) {
         std::cerr << Color::brightRed << "[ERR] EMAIL SENDER FOLDER FAILED TO INITIALIZE\n" << Color::reset;
         return false;
