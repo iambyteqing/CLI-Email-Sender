@@ -12,13 +12,13 @@ void extract(const std::string& text, std::unordered_set<std::string>& results, 
     results.insert(localset.begin(), localset.end());
 }
 bool sorter() {
-    if (preparesorterfiles()) return false;
+    if (!preparesorterfiles()) return false;
     fs::path raw = fs::path(parent) / "SORTER" / "raw.txt";
     fs::path sort = fs::path(parent) / "SORTER" / "sorted.txt";
     clearConsole();
     char ch;
     std::cout << Color::brightGreen
-        << "[INF] EMAIL SORTER INITIALIZED, CONFIRM THAT RAW.TXT FILE IS NOT EMPTY. \n"
+        << "[INF] EMAIL SORTER INITIALIZED, CONFIRM THAT RAW.TXT FILE IS NOT EMPTY.\n"
         << "DO YOU WANT TO PROCEED? (Y/N): " << Color::reset;
     std::cin >> ch;
     if (ch != 'y' || ch != 'y') {
@@ -30,6 +30,7 @@ bool sorter() {
         return false;
     }
     int x;
+    clearConsole();
     std::cout << Color::brightGreen << "1 REMOVE DUPLICATES ONLY \n2 SORT BY DOMAIN \nCHOOSE OPERATION [0 TO EXIT]: ";
     std::cin >> x;
     if (x == 0) return true;
