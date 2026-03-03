@@ -15,6 +15,20 @@ bool sorter() {
     if (preparesorterfiles()) return false;
     fs::path raw = fs::path(parent) / "SORTER" / "raw.txt";
     fs::path sort = fs::path(parent) / "SORTER" / "sorted.txt";
+    clearConsole();
+    char ch;
+    std::cout << Color::brightGreen
+        << "[INF] EMAIL SORTER INITIALIZED, CONFIRM THAT RAW.TXT FILE IS NOT EMPTY. \n"
+        << "DO YOU WANT TO PROCEED? (Y/N): " << Color::reset;
+    std::cin >> ch;
+    if (ch != 'y' || ch != 'y') {
+        return false;
+    }
+    if (isFileEmpty(raw)) {
+        clearConsole();
+        std::cerr << Color::brightRed << "[ERR] RAW.TXT FILE IS EMPTY, UPLOAD DATA AND TRY AGAIN.\n" << Color::reset;
+        return false;
+    }
     int x;
     std::cout << Color::brightGreen << "1 REMOVE DUPLICATES ONLY \n2 SORT BY DOMAIN \nCHOOSE OPERATION [0 TO EXIT]: ";
     std::cin >> x;
@@ -97,7 +111,20 @@ bool extractor() {
     if (!prepareExtractorFiles()) return false;
     fs::path raw = fs::path(parent) / "EXTRACTOR" / "raw.txt";
     fs::path out = fs::path(parent) / "EXTRACTOR" / "extracted.txt";
-
+    clearConsole();
+    char ch;
+    std::cout << Color::brightGreen
+        << "[INF] EMAIL EXTRACTOR INITIALIZED, CONFIRM THAT RAW.TXT FILE IS NOT EMPTY. \n"
+        << "DO YOU WANT TO PROCEED? (Y/N): " << Color::reset;
+    std::cin >> ch;
+    if (ch != 'y' || ch != 'y') {
+        return false;
+    }
+    if (isFileEmpty(raw)) {
+        clearConsole();
+        std::cerr << Color::brightRed << "[ERR] RAW.TXT FILE IS EMPTY, UPLOAD DATA AND TRY AGAIN\n" << Color::reset;
+        return false;
+    }
     std::ifstream inputfile(raw, std::ios::binary);
     if (!inputfile) return false;
 

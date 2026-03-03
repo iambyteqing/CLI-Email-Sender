@@ -95,4 +95,13 @@ inline void extractContainer(Container& c, const std::filesystem::path& path) {
     }
 }
 
+
+inline bool isFileEmpty(const fs::path& file) {
+    std::error_code ec;
+    if (!fs::exists(file, ec) || !fs::is_regular_file(file, ec))
+        return true;
+    auto size = fs::file_size(file, ec);
+    return ec || size == 0;
+}
+
 #endif

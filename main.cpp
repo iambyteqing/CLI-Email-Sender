@@ -72,5 +72,16 @@ int main() {
     default:
         std::cout << Color::brightRed << "[ERR] INVALID CHOICE, PLEASE TRY AGAIN\n" << Color::reset;
     }
+    char ch;
+    std::cout << "\n[INF] DO YOU WANT TO RETURN HOME? (Y/N): ";
+    std::cin >> ch;
+    if (ch == 'y' || ch == 'Y') {
+        main();
+    }
+    clearConsole();
+    std::cout << Color::brightGreen << "CLOSING APPLICATION, SEE YOU SOON...!\n" << Color::reset;
+    delay(2);
+    clearConsole();
+    return 0;
 
 }
