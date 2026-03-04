@@ -118,7 +118,7 @@ bool extractor() {
         << "[INF] EMAIL EXTRACTOR INITIALIZED, CONFIRM THAT RAW.TXT FILE IS NOT EMPTY. \n"
         << "DO YOU WANT TO PROCEED? (Y/N): " << Color::reset;
     std::cin >> ch;
-    if (ch != 'y' || ch != 'y') {
+    if (ch != 'y' && ch != 'y') {
         return false;
     }
     if (isFileEmpty(raw)) {
