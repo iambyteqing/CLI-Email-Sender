@@ -10,9 +10,9 @@
 
 namespace fs = std::filesystem;
 
-static std::string parent;
+inline std::string parent;
 struct projectDirectory {
-    static std::string root, directory;
+    std::string root, directory;
 };
 
 inline bool ProjectDirectoryIsReady(const projectDirectory& pd) {
@@ -102,6 +102,11 @@ inline bool isFileEmpty(const fs::path& file) {
         return true;
     auto size = fs::file_size(file, ec);
     return ec || size == 0;
+}
+
+inline bool hasSpecialChar(const std::string& input) {
+    std::regex pattern("[^a-zA-Z0-9]");
+    return std::regex_search(input, pattern);
 }
 
 #endif
