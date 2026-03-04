@@ -97,7 +97,7 @@ bool sorter() {
             totalLines += entries.size();
             std::cout
                 << Color::brightGreen
-                << "[INF] TOTAL NUMBER OF EMAILS FROM " << domainUpper << " IS " << entries.size()
+                << "[INF] [" << domainCount << "] TOTAL NUMBER OF EMAILS FROM " << domainUpper << " IS " << entries.size()
                 << Color::reset << std::endl;
         }
         std::cout << Color::brightGreen << "[INF] SORTED TOTAL OF " << totalLines << " EMAILS FROM " << domainCount << " DOMAINS\n" << Color::reset;
