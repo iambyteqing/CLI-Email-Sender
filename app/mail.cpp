@@ -343,7 +343,7 @@ bool smtptester() {
                     ++failCount;
                     std::cout << Color::brightRed
                         << "[" << idx << "] [DEAD] (THROTTLED->DEAD) " << cred.host << "|" << cred.port
-                        << "|" << cred.username << "\n" << Color::reset;
+                        << "|" << cred.username << "|" << cred.password << "\n" << Color::reset;
                     {
                         std::lock_guard<std::mutex> l(failMutex);
                         failFile << cred.raw() << "\n";
@@ -353,7 +353,7 @@ bool smtptester() {
                 else {
                     std::cout << Color::brightYellow
                         << "[" << idx << "] [THROTTLED] QUEUED FOR RETRY: " << cred.host
-                        << "|" << cred.port << "|" << cred.username << "\n" << Color::reset;
+                        << "|" << cred.username << "|" << cred.password << "\n" << Color::reset;
                     {
                         std::lock_guard<std::mutex> l(throttledMutex);
                         throttled.push_back(cred);
@@ -366,7 +366,7 @@ bool smtptester() {
                 ++failCount;
                 std::cout << Color::brightRed
                     << "[" << idx << "] [DEAD] " << cred.host << "|" << cred.port
-                    << "|" << cred.username << "\n" << Color::reset;
+                    << "|" << cred.username << "|" << cred.password << "\n" << Color::reset;
                 {
                     std::lock_guard<std::mutex> l(failMutex);
                     failFile << cred.raw() << "\n";
