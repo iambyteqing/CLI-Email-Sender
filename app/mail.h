@@ -18,7 +18,6 @@
 #define MAIL_H
 
 inline std::mutex mtx;
-// # SORTER DIRECTORY
 struct SMTPCredential {
     std::string host, username, password;
     int port;
@@ -26,7 +25,6 @@ struct SMTPCredential {
         return host + "|" + std::to_string(port) + "|" + username + "|" + password;
     }
 };
-
 enum class SMTPResult { SUCCESS, DEAD, THROTTLED, UNKNOWN };
 inline std::string buildPlainBody(const SMTPCredential& cred) {
     return
@@ -40,11 +38,11 @@ inline std::string buildPlainBody(const SMTPCredential& cred) {
         "OUR REGARDS,\n";
 }
 
-
-
 bool smtptester();
 bool sorter();
 bool extractor();
+// bool constantMailer();
+// bool variableMailer();
 inline bool preparesorterfiles() {
     if (!makedirectory(parent, "SORTER")) {
         std::cerr << Color::brightRed << "[ERR] SORTER FOLDER FAILED TO INITIALIZE\n";
