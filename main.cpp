@@ -29,6 +29,7 @@ void dummyheader() {
         << "=======================================================\n";
 }
 void programheader(std::string header) {
+    clearConsole();
     header = header == "SORTER" ? "ECHO MAIL SORTER" : "ECHO " + header;
     const std::string divider = "====================================";
     const size_t width = divider.size();

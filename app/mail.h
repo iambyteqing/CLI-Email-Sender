@@ -1,3 +1,8 @@
+#include <Poco/Exception.h>
+#include <Poco/Net/SMTPClientSession.h>
+#include <Poco/Net/SecureSMTPClientSession.h>
+#include <Poco/Net/MailMessage.h>
+#include <Poco/Net/NetException.h>
 #include <iostream>
 #include <set>
 #include <thread>
@@ -14,6 +19,29 @@
 
 inline std::mutex mtx;
 // # SORTER DIRECTORY
+struct SMTPCredential {
+    std::string host, username, password;
+    int port;
+    std::string raw() const {
+        return host + "|" + std::to_string(port) + "|" + username + "|" + password;
+    }
+};
+
+enum class SMTPResult { SUCCESS, DEAD, THROTTLED, UNKNOWN };
+inline std::string buildPlainBody(const SMTPCredential& cred) {
+    return
+        "HELLO FRIEND,\n\n"
+        "THIS IS A SUCCESSFUL CONNECTIVITY TEST FOR SMTP INFO:\n\n"
+        "SERVER   : " + cred.host + "\n" +
+        "PORT NO    : " + std::to_string(cred.port) + "\n" +
+        "USERNAME : " + cred.username + "\n" +
+        "PASSWORD : " + cred.password + "\n\n"
+        "ECHO"
+        "OUR REGARDS,\n";
+}
+
+
+
 bool smtptester();
 bool sorter();
 bool extractor();
@@ -30,8 +58,6 @@ inline bool preparesorterfiles() {
     }
     return true;
 }
-
-// # EXTRACTOR DIRECTORY
 inline bool prepareExtractorFiles() {
     if (!makedirectory(parent, "EXTRACTOR")) {
         std::cerr << Color::brightRed << "[ERR] EXTRACTOR FOLDER FAILED TO INITIALIZE\n" << Color::reset;
@@ -45,9 +71,7 @@ inline bool prepareExtractorFiles() {
     }
     return true;
 }
-
-// # SMTP TESTER DIRECTORY
-inline bool prepareSmtpTexterFiles() {
+inline bool prepareSmtpTesterFiles() {
     if (!makedirectory(parent, "SMTP TESTER")) {
         std::cerr << Color::brightRed << "[ERR] SMTP TESTER FOLDER FAILED TO INITIALIZE\n" << Color::reset;
         return false;
@@ -60,8 +84,6 @@ inline bool prepareSmtpTexterFiles() {
     }
     return true;
 }
-
-// # EMAIL SENDER DIRECTORY
 inline bool prepareEmailSenderFiles(const std::string& type) {
     if (!makedirectory(parent, "EMAIL SENDER")) {
         std::cerr << Color::brightRed << "[ERR] EMAIL SENDER FOLDER FAILED TO INITIALIZE\n" << Color::reset;

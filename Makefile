@@ -19,13 +19,26 @@ DEPS    = $(SOURCE:.cpp=.d)
 UNAME_S := $(shell uname -s)
 
 ifeq ($(UNAME_S),Darwin)
-  EFLAG += -I/opt/homebrew/Cellar/jsoncpp/1.9.6/include -I/usr/include
+  POCO_PREFIX   = /opt/homebrew/opt/poco
+  OPENSSL_PREFIX = /opt/homebrew/opt/openssl@3
+
+  EFLAG += -I/opt/homebrew/Cellar/jsoncpp/1.9.6/include \
+           -I/usr/include \
+           -I$(POCO_PREFIX)/include \
+           -I$(OPENSSL_PREFIX)/include
+
   LDFLAGS = -L/opt/homebrew/Cellar/jsoncpp/1.9.6/lib \
             -L/opt/homebrew/opt/curl/lib \
-            -ljsoncpp -lcurl
+            -L$(POCO_PREFIX)/lib \
+            -L$(OPENSSL_PREFIX)/lib \
+            -ljsoncpp -lcurl \
+            -lPocoNet -lPocoNetSSL -lPocoFoundation \
+            -lssl -lcrypto
+
 else ifeq ($(UNAME_S),Linux)
   EFLAG += -I/usr/include/jsoncpp
-  LDFLAGS = -ljsoncpp -lcurl
+  LDFLAGS = -ljsoncpp -lcurl \
+            -lPocoNet -lPocoNetSSL -lPocoFoundation
 endif
 
 all:
