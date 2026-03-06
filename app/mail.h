@@ -34,7 +34,7 @@ inline std::string buildPlainBody(const SMTPCredential& cred) {
         "PORT NO    : " + std::to_string(cred.port) + "\n" +
         "USERNAME : " + cred.username + "\n" +
         "PASSWORD : " + cred.password + "\n\n"
-        "ECHO"
+        "TG: ECHOVSL\n"
         "OUR REGARDS,\n";
 }
 
