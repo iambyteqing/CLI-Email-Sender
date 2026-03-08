@@ -8,7 +8,7 @@
 #endif
 #include <random>
 
-bool sender(std::string type) {
+bool sender(const std::string& type) {
     if (!prepareEmailSenderFiles(type)) return false;
 
     fs::path
@@ -16,26 +16,17 @@ bool sender(std::string type) {
         letter = fs::path(parent) / "EMAIL SENDER" / type / "ACTIVE" / "letter.txt",
         sendernames = fs::path(parent) / "EMAIL SENDER" / type / "ACTIVE" / "sendernames.txt",
         subjects = fs::path(parent) / "EMAIL SENDER" / type / "ACTIVE" / "subjects.txt",
-        smtpfile = fs::path(parent) / "EMAIL SENDER" / type / "ACTIVE" / "smtps.txt",
-        sentleads = fs::path(parent) / "EMAIL SENDER" / type / "ACTIVE" / "sentleads.txt",
+        smtpfile = fs::path(parent) / "EMAIL SENDER" / type / "ACTIVE" / "smtp.txt",
+        sentleads = fs::path(parent) / "EMAIL SENDER" / type / "SENT" / "sentleads.txt",
         failedleads = fs::path(parent) / "EMAIL SENDER" / type / "JUNK" / "failedleads.txt",
         failedsmtp = fs::path(parent) / "EMAIL SENDER" / type / "JUNK" / "failedsmtp.txt";
 
-    clearConsole();
-    char ch;
-    std::cout << Color::brightGreen
-        << "[INF] EMAIL SENDER INITIALIZED, CONFIRM THAT ALL FILES ARE NOT EMPTY. \n"
-        << "DO YOU WANT TO PROCEED? (Y/N): " << Color::reset;
-    std::cin >> ch;
-    if (ch != 'y' && ch != 'y') {
-        return false;
-    }
     if (isFileEmpty(leads) || isFileEmpty(letter) ||
         isFileEmpty(sendernames) || isFileEmpty(subjects) || isFileEmpty(smtpfile)) {
         clearConsole();
         std::cerr
             << Color::brightRed << "[ERR] " << type << " EMAIL SESSION FILES ARE EMPTY\n"
-            << Color::brightYellow << "[WAR] CHECK YOUR FILES AND TRY AGAIN.\n" << Color::reset;
+            << Color::brightGreen << "[INF] CHECK YOUR FILES AND TRY AGAIN.\n" << Color::reset;
         delay(3);
         return false;
     }
@@ -50,6 +41,17 @@ bool sender(std::string type) {
     std::string letterContent((std::istreambuf_iterator<char>(letterFile)),
         std::istreambuf_iterator<char>());
     letterFile.close();
+
+    if (type == "VARIABLE") {
+        if (letterContent.find("{user_email}") == std::string::npos) {
+            std::cout << Color::brightRed
+                << "[ERR] VARIABLE FLAG {user_email} NOT FOUND IN LETTER\n"
+                << "[INF] ADD {user_email} TO YOUR LETTER AND TRY AGAIN\n"
+                << Color::reset;
+            delay(3);
+            return false;
+        }
+    }
 
     std::vector<std::string> senderNameList, subjectList, leadList;
 
@@ -148,26 +150,31 @@ bool sender(std::string type) {
     std::cout << Color::brightGreen
         << "[INF] STARTING SENDER WITH " << numThreads << " THREAD(S)\n"
         << "[INF] LETTER FORMAT : " << (letterIsHTML ? "HTML" : "PLAIN TEXT") << "\n"
+        << "[INF] SEND TYPE     : " << type << "\n"
         << "[INF] TOTAL LEADS   : " << leadList.size() << "\n"
         << "[INF] TOTAL SMTP(S) : " << smtpList.size() << "\n";
     if (smtpList.size() > 1)
         std::cout << "[INF] ROTATE EVERY  : " << rotateEvery << " SENDS\n";
     std::cout << "[INF] PRESS Q OR ESC TO INTERRUPT\n\n" << Color::reset;
     delay(2);
+
     std::atomic<bool>   stopRequested(false);
     std::atomic<int>    sentCount(0);
     std::atomic<int>    failedCount(0);
     std::atomic<int>    deadSmtpCount(0);
     std::atomic<size_t> sendsSinceRotation(0);
+
     std::mutex smtpMutex, sentMutex, failedMutex,
         failedSmtpMutex, leadMutex, printMutex, rngMutex;
     std::vector<std::string> remainingLeads;
     size_t currentSmtpIndex = 0;
+
     std::mt19937 rng(std::random_device{}());
     auto randomPick = [&](const std::vector<std::string>& vec) -> std::string {
         std::uniform_int_distribution<size_t> dist(0, vec.size() - 1);
         return vec[dist(rng)];
         };
+
     std::ofstream sentFile(sentleads, std::ios::app);
     std::ofstream failFile(failedleads, std::ios::app);
     std::ofstream deadFile(failedsmtp, std::ios::app);
@@ -176,6 +183,7 @@ bool sender(std::string type) {
         std::cout << Color::brightRed << "[ERR] FAILED TO OPEN OUTPUT FILES\n" << Color::reset;
         return false;
     }
+
     std::thread keyListener([&]() {
         while (!stopRequested) {
 #ifdef _WIN32
@@ -204,6 +212,7 @@ bool sender(std::string type) {
 
     auto sendWorker = [&](std::vector<std::string> chunk) {
         for (const auto& lead : chunk) {
+
             if (stopRequested) {
                 std::lock_guard<std::mutex> lock(leadMutex);
                 remainingLeads.push_back(lead);
@@ -234,12 +243,23 @@ bool sender(std::string type) {
                 }
                 continue;
             }
+
             std::string subject, senderName;
             {
                 std::lock_guard<std::mutex> lock(rngMutex);
                 subject = randomPick(subjectList);
                 senderName = randomPick(senderNameList);
             }
+
+            std::string currentLetter = letterContent;
+            if (type == "VARIABLE") {
+                size_t pos = 0;
+                while ((pos = currentLetter.find("{user_email}", pos)) != std::string::npos) {
+                    currentLetter.replace(pos, 12, lead);
+                    pos += lead.size();
+                }
+            }
+
             bool success = false;
             bool smtpDead = false;
 
@@ -251,7 +271,7 @@ bool sender(std::string type) {
                 message.setSubject(subject);
                 if (letterIsHTML)
                     message.setContentType("text/html; charset=UTF-8");
-                message.setContent(letterContent, Poco::Net::MailMessage::ENCODING_8BIT);
+                message.setContent(currentLetter, Poco::Net::MailMessage::ENCODING_8BIT);
 
                 Poco::Net::SecureSMTPClientSession session(cred.host, cred.port);
                 session.setTimeout(Poco::Timespan(10, 0));
@@ -271,6 +291,7 @@ bool sender(std::string type) {
             catch (Poco::Net::ConnectionRefusedException&) { smtpDead = true; }
             catch (Poco::Net::NetException&) { smtpDead = true; }
             catch (...) { smtpDead = true; }
+
             if (success) {
                 ++sentCount;
                 {
@@ -293,6 +314,7 @@ bool sender(std::string type) {
                 SMTPCredential nextCred;
                 bool hasNext = false;
                 bool allDead = false;
+
                 {
                     std::lock_guard<std::mutex> lock(smtpMutex);
                     if (!smtpList.empty() &&
@@ -317,16 +339,15 @@ bool sender(std::string type) {
                             }
                     }
                 }
+
                 {
                     std::lock_guard<std::mutex> pLock(printMutex);
                     std::cout << Color::brightRed
                         << "┌─────────────────────────────────────────────\n"
-                        << "│ [SMTP DEAD]\n"
-                        << "│ BENCHING: " << cred.host << cred.username << "\n"
-                        << "│ TIME STAMP : " << getTimestamp() << "\n"
+                        << "│ [SMTP DEAD] BENCHING: " << cred.username << "\n"
+                        << "│ TIME : " << getTimestamp() << "\n"
                         << "└─────────────────────────────────────────────\n"
                         << Color::reset;
-                    delay(3);
                 }
 
                 if (allDead) {
@@ -338,7 +359,6 @@ bool sender(std::string type) {
                             << "│ TIME : " << getTimestamp() << "\n"
                             << "└─────────────────────────────────────────────\n"
                             << Color::reset;
-                        delay(4);
                     }
                     stopRequested = true;
                     {
@@ -357,7 +377,7 @@ bool sender(std::string type) {
                         message.setSubject(subject);
                         if (letterIsHTML)
                             message.setContentType("text/html; charset=UTF-8");
-                        message.setContent(letterContent,
+                        message.setContent(currentLetter,
                             Poco::Net::MailMessage::ENCODING_8BIT);
 
                         Poco::Net::SecureSMTPClientSession session(nextCred.host, nextCred.port);
@@ -432,12 +452,14 @@ bool sender(std::string type) {
         };
 
     runThreaded(leadList);
+
     stopRequested = true;
     if (keyListener.joinable()) keyListener.join();
 
     sentFile.close();
     failFile.close();
     deadFile.close();
+
     if (!remainingLeads.empty()) {
         std::cout << Color::brightYellow
             << "[INF] WRITING " << remainingLeads.size()

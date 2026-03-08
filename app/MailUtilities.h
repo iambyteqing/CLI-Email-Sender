@@ -42,7 +42,7 @@ inline std::string buildPlainBody(const SMTPCredential& cred) {
 bool smtptester();
 bool sorter();
 bool extractor();
-bool sender(std::string type);
+bool sender(const std::string& type);
 // bool constantMailer();
 // bool variableMailer();
 inline bool preparesorterfiles() {
