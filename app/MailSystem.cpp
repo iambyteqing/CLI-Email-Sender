@@ -321,10 +321,12 @@ bool sender(std::string type) {
                     std::lock_guard<std::mutex> pLock(printMutex);
                     std::cout << Color::brightRed
                         << "┌─────────────────────────────────────────────\n"
-                        << "│ [SMTP DEAD] BENCHING: " << cred.username << "\n"
-                        << "│ TIME : " << getTimestamp() << "\n"
+                        << "│ [SMTP DEAD]\n"
+                        << "│ BENCHING: " << cred.host << cred.username << "\n"
+                        << "│ TIME STAMP : " << getTimestamp() << "\n"
                         << "└─────────────────────────────────────────────\n"
                         << Color::reset;
+                    delay(3);
                 }
 
                 if (allDead) {
@@ -336,6 +338,7 @@ bool sender(std::string type) {
                             << "│ TIME : " << getTimestamp() << "\n"
                             << "└─────────────────────────────────────────────\n"
                             << Color::reset;
+                        delay(4);
                     }
                     stopRequested = true;
                     {

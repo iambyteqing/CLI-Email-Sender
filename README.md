@@ -94,21 +94,6 @@ Enter your SMTP host and port to check if the server is live and reachable befor
 
 ---
 
-## File Structure
-
-```
-emailsender/
-├── SORTER/
-│   ├── raw.txt          # Your input email list
-│   ├── sorted.txt       # Deduplicated output
-│   └── domains/         # Per-domain sorted files
-│       ├── gmail.com.txt
-│       ├── yahoo.com.txt
-│       └── ...
-```
-
----
-
 ## License
 
 MIT License. See `LICENSE` for details.
