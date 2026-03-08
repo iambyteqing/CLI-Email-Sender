@@ -1,9 +1,9 @@
-#include "app/mail.h"
-int main();
+#include "app/MailUtilities.h"
 static bool rootIsset = false;
 int homedisplay() {
     clearConsole();
     int x;
+
     std::cout
         << Color::brightGreen
         << "=======================================\n"
@@ -16,6 +16,24 @@ int homedisplay() {
         << "[0]" << " EXIT\n"
         << "CHOOSE PROGRAM: " << Color::reset;
     std::cin >> x;
+
+    if (std::cin.fail()) {
+        std::cin.clear();
+        std::cin.ignore(10000, '\n');
+        clearConsole();
+        std::cout << Color::brightRed << "[ERR] INVALID INPUT, ENTER NUMBERS ONLY\n" << Color::reset;
+        delay(2);
+        clearConsole();
+        return homedisplay();
+    }
+
+    if (x < 0 || x > 4) {
+        clearConsole();
+        std::cout << Color::brightRed << "[ERR] INVALID CHOICE, PLEASE CHOOSE BETWEEN THE OPTIONS\n" << Color::reset;
+        delay(2);
+        clearConsole();
+        return homedisplay();
+    }
     return x;
 }
 
@@ -147,10 +165,31 @@ int main() {
             break;
 
         case 3:
-            // programheader("EMAIL SENDER");
-            // sender()  // Fix: was smtptester()
-            //     ? std::cout << Color::brightGreen << "[INF] EMAIL SENDER COMPLETED SUCCESSFULLY.\n" << Color::reset
-            //     : std::cout << Color::brightRed << "[ERR] EMAIL SENDER FAILED.\n" << Color::reset;
+            programheader("EMAIL SENDER");
+            int i;
+            std::cout
+                << Color::brightGreen
+                << "[1] MICROSOFT OFFICE 365\n"
+                << "[2] STANDARD EMAIL\n"
+                << "CHOOSE PROGRAM TYPE: "
+                << Color::reset;
+            std::cin >> i;
+            if (i == 2) {
+                clearConsole();
+                std::cout
+                    << Color::brightGreen
+                    << "[1] CONSTANT\n"
+                    << "[2] VARIABLE\n"
+                    << "CHOOSE PROGRAM TYPE: "
+                    << Color::reset;
+                std::cin >> i;
+
+                if (i == 1) {
+                    sender("CONSTANT")
+                        ? std::cout << Color::brightGreen << "[INF] EMAIL SENDER COMPLETED SUCCESSFULLY.\n" << Color::reset
+                        : std::cout << Color::brightRed << "[ERR] EMAIL SENDER FAILED.\n" << Color::reset;
+                }
+            }
             break;
 
         case 4:

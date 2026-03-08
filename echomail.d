@@ -1,4 +1,4 @@
-echomail: app/mail.cpp app/mail.h \
+echomail: app/MailSystem.cpp app/MailUtilities.h \
   /opt/homebrew/opt/poco/include/Poco/Exception.h \
   /opt/homebrew/opt/poco/include/Poco/Foundation.h \
   /opt/homebrew/opt/poco/include/Poco/Config.h \
@@ -153,7 +153,7 @@ echomail: app/mail.cpp app/mail.h \
   /opt/homebrew/opt/poco/include/Poco/StreamUtil.h \
   /opt/homebrew/opt/poco/include/Poco/Net/NetException.h \
   app/../modules/consoleColorsNFormat.h app/../modules/utilities.h
-app/mail.h:
+app/MailUtilities.h:
 /opt/homebrew/opt/poco/include/Poco/Exception.h:
 /opt/homebrew/opt/poco/include/Poco/Foundation.h:
 /opt/homebrew/opt/poco/include/Poco/Config.h:

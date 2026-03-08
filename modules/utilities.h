@@ -5,6 +5,8 @@
 #include <string>
 #include <filesystem>
 #include <thread>
+#include <regex>   
+#include <vector> 
 #include <chrono>
 #include <type_traits>
 
@@ -57,6 +59,19 @@ inline bool makeprogramfiles(const fs::path& filepath, const std::vector<std::st
     return true;
 }
 
+inline bool isFileEmpty(const fs::path& file) {
+    std::error_code ec;
+    if (!fs::exists(file, ec) || !fs::is_regular_file(file, ec))
+        return true;
+    auto size = fs::file_size(file, ec);
+    return ec || size == 0;
+}
+
+inline bool hasSpecialChar(const std::string& input) {
+    std::regex pattern("[^a-zA-Z0-9]");
+    return std::regex_search(input, pattern);
+}
+
 inline void clearConsole() {
 #ifdef _WIN32
     system("cls");
@@ -96,17 +111,17 @@ inline void extractContainer(Container& c, const std::filesystem::path& path) {
 }
 
 
-inline bool isFileEmpty(const fs::path& file) {
-    std::error_code ec;
-    if (!fs::exists(file, ec) || !fs::is_regular_file(file, ec))
-        return true;
-    auto size = fs::file_size(file, ec);
-    return ec || size == 0;
-}
+inline bool isHTML(const fs::path& filepath) {
+    std::ifstream file(filepath);
+    if (!file) return false;
 
-inline bool hasSpecialChar(const std::string& input) {
-    std::regex pattern("[^a-zA-Z0-9]");
-    return std::regex_search(input, pattern);
-}
+    std::string content((std::istreambuf_iterator<char>(file)),
+        std::istreambuf_iterator<char>());
 
+    return content.find("<!DOCTYPE html>") != std::string::npos ||
+        content.find("<html") != std::string::npos ||
+        content.find("<body") != std::string::npos ||
+        content.find("<div") != std::string::npos ||
+        content.find("<p>") != std::string::npos;
+}
 #endif

@@ -7,7 +7,8 @@ EFLAG = -std=c++20 \
 
 SOURCE = \
 main.cpp \
-app/mail.cpp
+app/MailManager.cpp \
+app/MailSystem.cpp
 
 APP = echomail
 

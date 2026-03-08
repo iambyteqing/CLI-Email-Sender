@@ -1,4 +1,4 @@
-#include "mail.h"
+#include "MailUtilities.h"
 
 std::mutex printMutex;
 std::mutex liveMutex;
@@ -6,8 +6,6 @@ std::mutex failMutex;
 std::atomic<int> successCount(0);
 std::atomic<int> failCount(0);
 std::atomic<int> totalTested(0);
-
-
 
 void extract(const std::string& text, std::unordered_set<std::string>& results, std::mutex& resultsMutex) {
     static const std::regex emailPattern(R"(([\w\.-]+)@([\w\.-]+)\.([a-zA-Z]{2,}))");
@@ -208,12 +206,19 @@ bool extractor() {
     return true;
 }
 bool smtptester() {
+    if (!prepareSmtpTesterFiles()) return false;
     fs::path raw = fs::path(parent) / "SMTP TESTER" / "raw.txt";
     fs::path live = fs::path(parent) / "SMTP TESTER" / "live.txt";
     fs::path fail = fs::path(parent) / "SMTP TESTER" / "failed.txt";
-
-    if (!prepareSmtpTesterFiles()) return false;
-
+    clearConsole();
+    char ch;
+    std::cout << Color::brightGreen
+        << "[INF] EMAIL EXTRACTOR INITIALIZED, CONFIRM THAT RAW.TXT FILE IS NOT EMPTY. \n"
+        << "DO YOU WANT TO PROCEED? (Y/N): " << Color::reset;
+    std::cin >> ch;
+    if (ch != 'y' && ch != 'y') {
+        return false;
+    }
     successCount = 0;
     failCount = 0;
     totalTested = 0;
