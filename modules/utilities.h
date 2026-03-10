@@ -84,7 +84,6 @@ inline void delay(int seconds) {
     std::this_thread::sleep_for(std::chrono::seconds(seconds));
 }
 
-
 template <typename Container>
 inline bool fillContainer(Container& c, const std::filesystem::path& path) {
     std::ifstream file(path);
@@ -109,7 +108,6 @@ inline void extractContainer(Container& c, const std::filesystem::path& path) {
         file << f << "\n";
     }
 }
-
 
 inline bool isHTML(const fs::path& filepath) {
     std::ifstream file(filepath);

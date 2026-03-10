@@ -38,13 +38,10 @@ inline std::string buildPlainBody(const SMTPCredential& cred) {
         "TG: ECHOVSL\n"
         "OUR REGARDS,\n";
 }
-
 bool smtptester();
 bool sorter();
 bool extractor();
 bool sender(const std::string& type);
-// bool constantMailer();
-// bool variableMailer();
 inline bool preparesorterfiles() {
     if (!makedirectory(parent, "SORTER")) {
         std::cerr << Color::brightRed << "[ERR] SORTER FOLDER FAILED TO INITIALIZE\n";

@@ -471,9 +471,9 @@ bool sender(const std::string& type) {
     }
 
     std::cout << Color::brightGreen
-        << "\n==============================\n"
+        << "\n=============================="
         << " EMAIL SENDER COMPLETE\n"
-        << "==============================\n"
+        << "\n==============================\n"
         << " [SENT]         : " << sentCount << "\n"
         << " [FAILED]       : " << failedCount << "\n"
         << " [DEAD SMTPS]   : " << deadSmtpCount << "\n"
@@ -483,3 +483,5 @@ bool sender(const std::string& type) {
 
     return sentCount > 0;
 }
+
+bool microsoftSender(){}
