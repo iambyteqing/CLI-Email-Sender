@@ -25,17 +25,32 @@ bool sorter() {
     fs::path sort = fs::path(parent) / "SORTER" / "sorted.txt";
     clearConsole();
     char ch;
-    std::cout << Color::brightCyan
-        << "[INF] EMAIL SORTER INITIALIZED, CONFIRM THAT RAW.TXT FILE IS NOT EMPTY.\n"
-        << "DO YOU WANT TO PROCEED? (Y/N): ";
+
+    std::cout
+        << Color::brightCyan
+        << "  ╔═══════════════════════════════════════╗\n"
+        << "  ║       LEAD SORTER INITIALIZER         ║\n"
+        << "  ╠═══════════════════════════════════════╣\n"
+        << "  ║ CONFIRM RAW.TXT FILE IS NOT EMPTY     ║\n"
+        << "  ╚═══════════════════════════════════════╝\n"
+        << "\n"
+        << "  DO YOU WANT TO PROCEED? (Y/N): ";
     std::cin >> ch;
     if (ch != 'y' && ch != 'y') {
-        return false;
+        return true;
     }
     if (isFileEmpty(raw)) {
         clearConsole();
-        std::cerr << Color::brightRed << "[ERR] RAW.TXT FILE IS EMPTY, UPLOAD DATA AND TRY AGAIN.\n";
-        return false;
+        std::cerr
+            << Color::brightRed
+            << "  ╔═══════════════════════════════════════╗\n"
+            << "  ║       ✘  CAUTION NOTIFICATION         ║\n"
+            << "  ╠═══════════════════════════════════════╣\n"
+            << "  ║  RAW.TXT IS EMPTY                     ║\n"
+            << "  ║  UPLOAD DATA AND TRY AGAIN            ║\n"
+            << "  ╚═══════════════════════════════════════╝\n"
+            << Color::reset;
+        return sorter();
     }
     int x;
     clearConsole();
@@ -148,17 +163,31 @@ bool extractor() {
     fs::path out = fs::path(parent) / "EXTRACTOR" / "extracted.txt";
     clearConsole();
     char ch;
-    std::cout << Color::brightCyan
-        << "[INF] EMAIL EXTRACTOR INITIALIZED, CONFIRM THAT RAW.TXT FILE IS NOT EMPTY. \n"
-        << "DO YOU WANT TO PROCEED? (Y/N): ";
+    std::cout
+        << Color::brightCyan
+        << "  ╔═══════════════════════════════════════╗\n"
+        << "  ║         EXTRACTOR INITIALIZER         ║\n"
+        << "  ╠═══════════════════════════════════════╣\n"
+        << "  ║ CONFIRM RAW.TXT FILE IS NOT EMPTY     ║\n"
+        << "  ╚═══════════════════════════════════════╝\n"
+        << "\n"
+        << "  DO YOU WANT TO PROCEED? (Y/N): ";
     std::cin >> ch;
     if (ch != 'y' && ch != 'y') {
-        return false;
+        return true;
     }
     if (isFileEmpty(raw)) {
         clearConsole();
-        std::cerr << Color::brightRed << "[ERR] RAW.TXT FILE IS EMPTY, UPLOAD DATA AND TRY AGAIN\n";
-        return false;
+        std::cerr
+            << Color::brightRed
+            << "  ╔═══════════════════════════════════════╗\n"
+            << "  ║       ✘  CAUTION NOTIFICATION         ║\n"
+            << "  ╠═══════════════════════════════════════╣\n"
+            << "  ║  RAW.TXT IS EMPTY                     ║\n"
+            << "  ║  UPLOAD DATA AND TRY AGAIN            ║\n"
+            << "  ╚═══════════════════════════════════════╝\n"
+            << Color::reset;
+        return extractor();
     }
     std::ifstream inputfile(raw, std::ios::binary);
     if (!inputfile) return false;
@@ -205,7 +234,7 @@ bool extractor() {
         << "  ╔═══════════════════════════════════════╗\n"
         << "  ║           EXTRACTOR RUNNING           ║\n"
         << "  ╠═══════════════════════════════════════╣\n"
-        << "  ║ " << numThreads << " THREADS IN USE :   \n"
+        << "  ║  " << numThreads << " THREADS ARE CURRENTLY IN USE       ║\n"
         << "  ╚═══════════════════════════════════════╝\n"
         << "\n"
         << Color::reset;
@@ -258,20 +287,48 @@ bool smtptester() {
     fs::path fail = fs::path(parent) / "SMTP TESTER" / "failed.txt";
     clearConsole();
     char ch;
-    std::cout << Color::brightCyan
-        << "[INF] EMAIL EXTRACTOR INITIALIZED, CONFIRM THAT RAW.TXT FILE IS NOT EMPTY. \n"
-        << "DO YOU WANT TO PROCEED? (Y/N): ";
+    std::cout
+        << Color::brightCyan
+        << "  ╔═══════════════════════════════════════╗\n"
+        << "  ║        SMTP TESTER INITIALIZER        ║\n"
+        << "  ╠═══════════════════════════════════════╣\n"
+        << "  ║ CONFIRM RAW.TXT FILE IS NOT EMPTY     ║\n"
+        << "  ╚═══════════════════════════════════════╝\n"
+        << "\n"
+        << "  DO YOU WANT TO PROCEED? (Y/N): ";
     std::cin >> ch;
     if (ch != 'y' && ch != 'y') {
-        return false;
+        return true;
     }
+
+    if (isFileEmpty(raw)) {
+        clearConsole();
+        std::cerr
+            << Color::brightRed
+            << "  ╔═══════════════════════════════════════╗\n"
+            << "  ║       ✘  CAUTION NOTIFICATION         ║\n"
+            << "  ╠═══════════════════════════════════════╣\n"
+            << "  ║  RAW.TXT IS EMPTY                     ║\n"
+            << "  ║  UPLOAD DATA AND TRY AGAIN            ║\n"
+            << "  ╚═══════════════════════════════════════╝\n";
+        return smtptester();
+    }
+
     successCount = 0;
     failCount = 0;
     totalTested = 0;
     std::ifstream inputFile(raw);
     if (!inputFile) {
-        std::cout << Color::brightRed << "[ERR] FAILED TO OPEN RAW.TXT\n";
-        return false;
+        clearConsole();
+        std::cerr
+            << Color::brightRed
+            << "  ╔═══════════════════════════════════════╗\n"
+            << "  ║       ✘  CAUTION NOTIFICATION         ║\n"
+            << "  ╠═══════════════════════════════════════╣\n"
+            << "  ║  RAW.TXT IS NOT ACCESSIBLE            ║\n"
+            << "  ║  CHECK FILE AND TRY AGAIN             ║\n"
+            << "  ╚═══════════════════════════════════════╝\n";
+        return smtptester();
     }
 
     std::vector<SMTPCredential> smtps;
