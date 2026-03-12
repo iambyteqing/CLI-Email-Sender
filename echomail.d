@@ -1,4 +1,5 @@
 echomail: app/MailSystem.cpp app/MailUtilities.h \
+  app/../modules/utilities.h app/../modules/consoleColorsNFormat.h \
   /opt/homebrew/opt/poco/include/Poco/Exception.h \
   /opt/homebrew/opt/poco/include/Poco/Foundation.h \
   /opt/homebrew/opt/poco/include/Poco/Config.h \
@@ -7,8 +8,26 @@ echomail: app/MailSystem.cpp app/MailUtilities.h \
   /opt/homebrew/opt/poco/include/Poco/Alignment.h \
   /opt/homebrew/opt/poco/include/Poco/Bugcheck.h \
   /opt/homebrew/opt/poco/include/Poco/Types.h \
-  /opt/homebrew/opt/poco/include/Poco/Net/SMTPClientSession.h \
+  /opt/homebrew/opt/poco/include/Poco/Net/MailMessage.h \
   /opt/homebrew/opt/poco/include/Poco/Net/Net.h \
+  /opt/homebrew/opt/poco/include/Poco/Net/MessageHeader.h \
+  /opt/homebrew/opt/poco/include/Poco/Net/NameValueCollection.h \
+  /opt/homebrew/opt/poco/include/Poco/String.h \
+  /opt/homebrew/opt/poco/include/Poco/Ascii.h \
+  /opt/homebrew/opt/poco/include/Poco/ListMap.h \
+  /opt/homebrew/opt/poco/include/Poco/Net/MailRecipient.h \
+  /opt/homebrew/opt/poco/include/Poco/Net/PartStore.h \
+  /opt/homebrew/opt/poco/include/Poco/Net/PartSource.h \
+  /opt/homebrew/opt/poco/include/Poco/FileStream.h \
+  /opt/homebrew/opt/poco/include/Poco/FileStream_POSIX.h \
+  /opt/homebrew/opt/poco/include/Poco/BufferedBidirectionalStreamBuf.h \
+  /opt/homebrew/opt/poco/include/Poco/BufferAllocator.h \
+  /opt/homebrew/opt/poco/include/Poco/StreamUtil.h \
+  /opt/homebrew/opt/poco/include/Poco/SharedPtr.h \
+  /opt/homebrew/opt/poco/include/Poco/AtomicCounter.h \
+  /opt/homebrew/opt/poco/include/Poco/Timestamp.h \
+  /opt/homebrew/opt/poco/include/Poco/Net/NetException.h \
+  /opt/homebrew/opt/poco/include/Poco/Net/SMTPClientSession.h \
   /opt/homebrew/opt/poco/include/Poco/Net/DialogSocket.h \
   /opt/homebrew/opt/poco/include/Poco/Net/StreamSocket.h \
   /opt/homebrew/opt/poco/include/Poco/Net/Socket.h \
@@ -19,10 +38,8 @@ echomail: app/MailSystem.cpp app/MailUtilities.h \
   /opt/homebrew/opt/poco/include/Poco/Net/IPAddress.h \
   /opt/homebrew/opt/poco/include/Poco/Net/IPAddressImpl.h \
   /opt/homebrew/opt/poco/include/Poco/RefCountedObject.h \
-  /opt/homebrew/opt/poco/include/Poco/AtomicCounter.h \
   /opt/homebrew/opt/poco/include/Poco/AutoPtr.h \
   /opt/homebrew/opt/poco/include/Poco/Timespan.h \
-  /opt/homebrew/opt/poco/include/Poco/Timestamp.h \
   /opt/homebrew/opt/poco/include/Poco/Buffer.h \
   /opt/homebrew/opt/poco/include/Poco/FIFOBuffer.h \
   /opt/homebrew/opt/poco/include/Poco/BasicEvent.h \
@@ -32,7 +49,6 @@ echomail: app/MailSystem.cpp app/MailUtilities.h \
   /opt/homebrew/opt/poco/include/Poco/ScopedLock.h \
   /opt/homebrew/opt/poco/include/Poco/Mutex_POSIX.h \
   /opt/homebrew/opt/poco/include/Poco/Error.h \
-  /opt/homebrew/opt/poco/include/Poco/SharedPtr.h \
   /opt/homebrew/opt/poco/include/Poco/ActiveResult.h \
   /opt/homebrew/opt/poco/include/Poco/Event.h \
   /opt/homebrew/opt/poco/include/Poco/Event_POSIX.h \
@@ -136,24 +152,10 @@ echomail: app/MailSystem.cpp app/MailUtilities.h \
   /opt/homebrew/opt/poco/include/Poco/Crypto/RSAKey.h \
   /opt/homebrew/opt/poco/include/Poco/Crypto/KeyPair.h \
   /opt/homebrew/opt/poco/include/Poco/Crypto/KeyPairImpl.h \
-  /opt/homebrew/opt/poco/include/Poco/Crypto/RSAKeyImpl.h \
-  /opt/homebrew/opt/poco/include/Poco/Net/MailMessage.h \
-  /opt/homebrew/opt/poco/include/Poco/Net/MessageHeader.h \
-  /opt/homebrew/opt/poco/include/Poco/Net/NameValueCollection.h \
-  /opt/homebrew/opt/poco/include/Poco/String.h \
-  /opt/homebrew/opt/poco/include/Poco/Ascii.h \
-  /opt/homebrew/opt/poco/include/Poco/ListMap.h \
-  /opt/homebrew/opt/poco/include/Poco/Net/MailRecipient.h \
-  /opt/homebrew/opt/poco/include/Poco/Net/PartStore.h \
-  /opt/homebrew/opt/poco/include/Poco/Net/PartSource.h \
-  /opt/homebrew/opt/poco/include/Poco/FileStream.h \
-  /opt/homebrew/opt/poco/include/Poco/FileStream_POSIX.h \
-  /opt/homebrew/opt/poco/include/Poco/BufferedBidirectionalStreamBuf.h \
-  /opt/homebrew/opt/poco/include/Poco/BufferAllocator.h \
-  /opt/homebrew/opt/poco/include/Poco/StreamUtil.h \
-  /opt/homebrew/opt/poco/include/Poco/Net/NetException.h \
-  app/../modules/consoleColorsNFormat.h app/../modules/utilities.h
+  /opt/homebrew/opt/poco/include/Poco/Crypto/RSAKeyImpl.h
 app/MailUtilities.h:
+app/../modules/utilities.h:
+app/../modules/consoleColorsNFormat.h:
 /opt/homebrew/opt/poco/include/Poco/Exception.h:
 /opt/homebrew/opt/poco/include/Poco/Foundation.h:
 /opt/homebrew/opt/poco/include/Poco/Config.h:
@@ -162,8 +164,26 @@ app/MailUtilities.h:
 /opt/homebrew/opt/poco/include/Poco/Alignment.h:
 /opt/homebrew/opt/poco/include/Poco/Bugcheck.h:
 /opt/homebrew/opt/poco/include/Poco/Types.h:
-/opt/homebrew/opt/poco/include/Poco/Net/SMTPClientSession.h:
+/opt/homebrew/opt/poco/include/Poco/Net/MailMessage.h:
 /opt/homebrew/opt/poco/include/Poco/Net/Net.h:
+/opt/homebrew/opt/poco/include/Poco/Net/MessageHeader.h:
+/opt/homebrew/opt/poco/include/Poco/Net/NameValueCollection.h:
+/opt/homebrew/opt/poco/include/Poco/String.h:
+/opt/homebrew/opt/poco/include/Poco/Ascii.h:
+/opt/homebrew/opt/poco/include/Poco/ListMap.h:
+/opt/homebrew/opt/poco/include/Poco/Net/MailRecipient.h:
+/opt/homebrew/opt/poco/include/Poco/Net/PartStore.h:
+/opt/homebrew/opt/poco/include/Poco/Net/PartSource.h:
+/opt/homebrew/opt/poco/include/Poco/FileStream.h:
+/opt/homebrew/opt/poco/include/Poco/FileStream_POSIX.h:
+/opt/homebrew/opt/poco/include/Poco/BufferedBidirectionalStreamBuf.h:
+/opt/homebrew/opt/poco/include/Poco/BufferAllocator.h:
+/opt/homebrew/opt/poco/include/Poco/StreamUtil.h:
+/opt/homebrew/opt/poco/include/Poco/SharedPtr.h:
+/opt/homebrew/opt/poco/include/Poco/AtomicCounter.h:
+/opt/homebrew/opt/poco/include/Poco/Timestamp.h:
+/opt/homebrew/opt/poco/include/Poco/Net/NetException.h:
+/opt/homebrew/opt/poco/include/Poco/Net/SMTPClientSession.h:
 /opt/homebrew/opt/poco/include/Poco/Net/DialogSocket.h:
 /opt/homebrew/opt/poco/include/Poco/Net/StreamSocket.h:
 /opt/homebrew/opt/poco/include/Poco/Net/Socket.h:
@@ -174,10 +194,8 @@ app/MailUtilities.h:
 /opt/homebrew/opt/poco/include/Poco/Net/IPAddress.h:
 /opt/homebrew/opt/poco/include/Poco/Net/IPAddressImpl.h:
 /opt/homebrew/opt/poco/include/Poco/RefCountedObject.h:
-/opt/homebrew/opt/poco/include/Poco/AtomicCounter.h:
 /opt/homebrew/opt/poco/include/Poco/AutoPtr.h:
 /opt/homebrew/opt/poco/include/Poco/Timespan.h:
-/opt/homebrew/opt/poco/include/Poco/Timestamp.h:
 /opt/homebrew/opt/poco/include/Poco/Buffer.h:
 /opt/homebrew/opt/poco/include/Poco/FIFOBuffer.h:
 /opt/homebrew/opt/poco/include/Poco/BasicEvent.h:
@@ -187,7 +205,6 @@ app/MailUtilities.h:
 /opt/homebrew/opt/poco/include/Poco/ScopedLock.h:
 /opt/homebrew/opt/poco/include/Poco/Mutex_POSIX.h:
 /opt/homebrew/opt/poco/include/Poco/Error.h:
-/opt/homebrew/opt/poco/include/Poco/SharedPtr.h:
 /opt/homebrew/opt/poco/include/Poco/ActiveResult.h:
 /opt/homebrew/opt/poco/include/Poco/Event.h:
 /opt/homebrew/opt/poco/include/Poco/Event_POSIX.h:
@@ -292,20 +309,3 @@ app/MailUtilities.h:
 /opt/homebrew/opt/poco/include/Poco/Crypto/KeyPair.h:
 /opt/homebrew/opt/poco/include/Poco/Crypto/KeyPairImpl.h:
 /opt/homebrew/opt/poco/include/Poco/Crypto/RSAKeyImpl.h:
-/opt/homebrew/opt/poco/include/Poco/Net/MailMessage.h:
-/opt/homebrew/opt/poco/include/Poco/Net/MessageHeader.h:
-/opt/homebrew/opt/poco/include/Poco/Net/NameValueCollection.h:
-/opt/homebrew/opt/poco/include/Poco/String.h:
-/opt/homebrew/opt/poco/include/Poco/Ascii.h:
-/opt/homebrew/opt/poco/include/Poco/ListMap.h:
-/opt/homebrew/opt/poco/include/Poco/Net/MailRecipient.h:
-/opt/homebrew/opt/poco/include/Poco/Net/PartStore.h:
-/opt/homebrew/opt/poco/include/Poco/Net/PartSource.h:
-/opt/homebrew/opt/poco/include/Poco/FileStream.h:
-/opt/homebrew/opt/poco/include/Poco/FileStream_POSIX.h:
-/opt/homebrew/opt/poco/include/Poco/BufferedBidirectionalStreamBuf.h:
-/opt/homebrew/opt/poco/include/Poco/BufferAllocator.h:
-/opt/homebrew/opt/poco/include/Poco/StreamUtil.h:
-/opt/homebrew/opt/poco/include/Poco/Net/NetException.h:
-app/../modules/consoleColorsNFormat.h:
-app/../modules/utilities.h:

@@ -1,17 +1,16 @@
-E = g++
-EFLAG = -std=c++20 \
-        -stdlib=libc++ \
-        -Imodules \
-        -Iapp \
-        -MMD -MP
+E      = g++
+EFLAG  = -std=c++20 \
+         -stdlib=libc++ \
+         -Imodules \
+         -Iapp \
+         -MMD -MP
 
 SOURCE = \
 main.cpp \
 app/MailManager.cpp \
 app/MailSystem.cpp
 
-APP = echomail
-
+APP     = echomail
 OBJECTS = $(SOURCE:.cpp=.o)
 DEPS    = $(SOURCE:.cpp=.d)
 
@@ -20,7 +19,7 @@ DEPS    = $(SOURCE:.cpp=.d)
 UNAME_S := $(shell uname -s)
 
 ifeq ($(UNAME_S),Darwin)
-  POCO_PREFIX   = /opt/homebrew/opt/poco
+  POCO_PREFIX    = /opt/homebrew/opt/poco
   OPENSSL_PREFIX = /opt/homebrew/opt/openssl@3
 
   EFLAG += -I/opt/homebrew/Cellar/jsoncpp/1.9.6/include \
@@ -37,15 +36,50 @@ ifeq ($(UNAME_S),Darwin)
             -lssl -lcrypto
 
 else ifeq ($(UNAME_S),Linux)
-  EFLAG += -I/usr/include/jsoncpp
+  EFLAG  += -I/usr/include/jsoncpp
   LDFLAGS = -ljsoncpp -lcurl \
             -lPocoNet -lPocoNetSSL -lPocoFoundation
 endif
 
 all:
-	@echo "Please wait, while the program is being compiled..."
-	@$(E) $(EFLAG) $(SOURCE) -o $(APP) $(LDFLAGS)
+	@clear
+	@echo ""
+	@echo "  ╔═══════════════════════════════════════╗"
+	@echo "  ║       ECHO MAIL | BUILD STARTED       ║"
+	@echo "  ╠═══════════════════════════════════════╣"
+	@echo "  ║  PLATFORM : $(UNAME_S)"
+	@echo "  ║  COMPILER : $(E)"
+	@echo "  ║  TARGET   : $(APP)"
+	@echo "  ║  SOURCES  : $(words $(SOURCE)) FILE(S)"
+	@echo "  ╠═══════════════════════════════════════╣"
+	@echo "  ║  COMPILING, PLEASE WAIT...            ║"
+	@echo "  ╚═══════════════════════════════════════╝"
+	@echo ""
+	@$(E) $(EFLAG) $(SOURCE) -o $(APP) $(LDFLAGS) && \
+		echo "" && \
+		echo "  ╔═══════════════════════════════════════╗" && \
+		echo "  ║           BUILD SUCCESSFUL            ║" && \
+		echo "  ╚═══════════════════════════════════════╝" && \
+		echo "" || \
+		( \
+		echo "" && \
+		echo "  ╔═══════════════════════════════════════╗" && \
+		echo "  ║              BUILD FAILED             ║" && \
+		echo "  ╚═══════════════════════════════════════╝" && \
+		echo "" \
+		)
 
 clean:
-	@echo "Cleaning and removing previous build..."
-	rm -f $(APP) $(OBJECTS) $(DEPS)
+	@clear
+	@echo ""
+	@echo "  ╔═══════════════════════════════════════╗"
+	@echo "  ║       ECHO MAIL | CLEANING BUILD      ║"
+	@echo "  ╠═══════════════════════════════════════╣"
+	@echo "  ║  REMOVING : $(APP)                    ║"
+	@echo "  ║  REMOVING : OBJECT FILES              ║"
+	@echo "  ║  REMOVING : DEPENDENCY FILES          ║"
+	@echo "  ╠═══════════════════════════════════════╣"
+	@echo "  ║  CLEAN COMPLETE                       ║"
+	@echo "  ╚═══════════════════════════════════════╝"
+	@echo ""
+	@rm -f $(APP) $(OBJECTS) $(DEPS)

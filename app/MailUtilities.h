@@ -1,20 +1,22 @@
+#include "../modules/utilities.h"
+#include "../modules/consoleColorsNFormat.h"
+
 #include <Poco/Exception.h>
-#include <Poco/Net/SMTPClientSession.h>
-#include <Poco/Net/SecureSMTPClientSession.h>
 #include <Poco/Net/MailMessage.h>
 #include <Poco/Net/NetException.h>
-#include <iostream>
+#include <Poco/Net/SMTPClientSession.h>
+#include <Poco/Net/SecureSMTPClientSession.h>
 #include <set>
 #include <ctime>
-#include <thread>
-#include <vector>
 #include <queue>
 #include <mutex>
 #include <regex>
-#include <unordered_set>
+#include <limits>
+#include <thread>
+#include <vector>
 #include <variant>
-#include "../modules/consoleColorsNFormat.h"
-#include "../modules/utilities.h"
+#include <iostream>
+#include <unordered_set>
 #ifndef MAIL_H
 #define MAIL_H
 
@@ -50,40 +52,40 @@ inline bool preparesorterfiles() {
     fs::path sorterDirectory = fs::path(parent) / "SORTER";
 
     if (!makeprogramfiles(sorterDirectory, { "raw.txt", "sorted.txt" })) {
-        std::cerr << Color::brightRed << "[ERR] SORTER FILES FAILED TO INITIALIZE\n" << Color::reset;
+        std::cerr << Color::brightRed << "[ERR] SORTER FILES FAILED TO INITIALIZE\n";
         return false;
     }
     return true;
 }
 inline bool prepareExtractorFiles() {
     if (!makedirectory(parent, "EXTRACTOR")) {
-        std::cerr << Color::brightRed << "[ERR] EXTRACTOR FOLDER FAILED TO INITIALIZE\n" << Color::reset;
+        std::cerr << Color::brightRed << "[ERR] EXTRACTOR FOLDER FAILED TO INITIALIZE\n";
         return false;
     }
     fs::path extractorDirectory = fs::path(parent) / "EXTRACTOR";
 
     if (!makeprogramfiles(extractorDirectory, { "raw.txt", "extracted.txt" })) {
-        std::cerr << Color::brightRed << "[ERR] EXTRACTOR FILES FAILED TO INITIALIZE\n" << Color::reset;
+        std::cerr << Color::brightRed << "[ERR] EXTRACTOR FILES FAILED TO INITIALIZE\n";
         return false;
     }
     return true;
 }
 inline bool prepareSmtpTesterFiles() {
     if (!makedirectory(parent, "SMTP TESTER")) {
-        std::cerr << Color::brightRed << "[ERR] SMTP TESTER FOLDER FAILED TO INITIALIZE\n" << Color::reset;
+        std::cerr << Color::brightRed << "[ERR] SMTP TESTER FOLDER FAILED TO INITIALIZE\n";
         return false;
     }
     fs::path smtpTesterDirectory = fs::path(parent) / "SMTP TESTER";
 
     if (!makeprogramfiles(smtpTesterDirectory, { "raw.txt", "live.txt", "failed.txt" })) {
-        std::cerr << Color::brightRed << "[ERR] SMTP TESTER FILES FAILED TO INITIALIZE\n" << Color::reset;
+        std::cerr << Color::brightRed << "[ERR] SMTP TESTER FILES FAILED TO INITIALIZE\n";
         return false;
     }
     return true;
 }
 inline bool prepareEmailSenderFiles(const std::string& type) {
     if (!makedirectory(parent, "EMAIL SENDER")) {
-        std::cerr << Color::brightRed << "[ERR] EMAIL SENDER FOLDER FAILED TO INITIALIZE\n" << Color::reset;
+        std::cerr << Color::brightRed << "[ERR] EMAIL SENDER FOLDER FAILED TO INITIALIZE\n";
         return false;
     }
 
@@ -91,20 +93,20 @@ inline bool prepareEmailSenderFiles(const std::string& type) {
     fs::path mainFolder = emailSenderDirectory / type;
 
     if (!makedirectory(emailSenderDirectory, type)) {
-        std::cerr << Color::brightRed << "[ERR] " << type << " EMAIL SENDER FOLDER FAILED TO INITIALIZE\n" << Color::reset;
+        std::cerr << Color::brightRed << "[ERR] " << type << " EMAIL SENDER FOLDER FAILED TO INITIALIZE\n";
         return false;
     }
     if (!makedirectory(mainFolder, "JUNK") || !makedirectory(mainFolder, "ACTIVE")) {
-        std::cerr << Color::brightRed << "[ERR] " << type << " EMAIL SENDER SUBFOLDERS FAILED TO INITIALIZE\n" << Color::reset;
+        std::cerr << Color::brightRed << "[ERR] " << type << " EMAIL SENDER SUBFOLDERS FAILED TO INITIALIZE\n";
         return false;
     }
-    if (!makeprogramfiles(mainFolder / "ACTIVE", { "letter.txt", "leads.txt", "subjects.txt", "sendernames.txt", "smtps.txt" })) {
-        std::cerr << Color::brightRed << "[ERR] " << type << " EMAIL SENDER FILES FAILED TO INITIALIZE IN ACTIVE\n" << Color::reset;
+    if (!makeprogramfiles(mainFolder / "ACTIVE", { "letter.txt", "leads.txt", "subjects.txt", "sendernames.txt", "smtps.txt", "sentleads.txt" })) {
+        std::cerr << Color::brightRed << "[ERR] " << type << " EMAIL SENDER FILES FAILED TO INITIALIZE IN ACTIVE\n";
         return false;
     }
 
     if (!makeprogramfiles(mainFolder / "JUNK", { "deadsmtps.txt", "failedleads.txt" })) {
-        std::cerr << Color::brightRed << "[ERR] " << type << " EMAIL SENDER FILES FAILED TO INITIALIZE IN JUNK\n" << Color::reset;
+        std::cerr << Color::brightRed << "[ERR] " << type << " EMAIL SENDER FILES FAILED TO INITIALIZE IN JUNK\n";
         return false;
     }
 
@@ -115,7 +117,7 @@ inline int countSmtps(const fs::path& filepath) {
     if (!file.is_open()) {
         std::cerr << Color::brightRed
             << "[ERR] SMTP COUNTER COULD NOT ACCESS FILE PATH, CHECK IF FILE EXIST\n"
-            << Color::reset;
+            ;
         return 0;
     }
 
@@ -136,7 +138,7 @@ inline std::string getTimestamp() {
 
 inline void printSentResult(int count, const std::string& lead, const std::string& senderName, const std::string& subject, const std::string& smtpUser) {
     std::cout
-        << Color::brightGreen
+        << Color::brightCyan
         << "┌──────────────────────────────────────────────────────────\n"
         << "│ [INF] SENT SUCCESSFULLY\n"
         << "├──────────────────────────────────────────────────────────\n"
@@ -146,7 +148,7 @@ inline void printSentResult(int count, const std::string& lead, const std::strin
         << "│ " << Color::brightYellow << "SMTP    : " << smtpUser << "\n"
         << "│ " << Color::brightYellow << "TIME    : " << getTimestamp() << "\n" << Color::brightGreen
         << "└──────────────────────────────────────────────────────────\n"
-        << Color::reset;
+        ;
 }
 
 inline void printFailedResult(int count, const std::string& lead, const std::string& senderName, const std::string& subject, const std::string& smtpUser) {
@@ -161,6 +163,6 @@ inline void printFailedResult(int count, const std::string& lead, const std::str
         << "│  " << Color::brightYellow << "SMTP    : " << smtpUser << "\n"
         << "│  " << Color::brightYellow << "TIME    : " << getTimestamp() << "\n" << Color::brightRed
         << "└──────────────────────────────────────────────────────────\n"
-        << Color::reset;
+        ;
 }
 #endif
