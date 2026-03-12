@@ -133,9 +133,13 @@ bool getRootReady() {
                 << Color::brightCyan
                 << "  ╔═══════════════════════════════════════╗\n"
                 << "  ║      ✔  PROJECT DIRECTORY READY       ║\n"
-                << "  ╚═══════════════════════════════════════╝\n"
-                << Color::reset;
-            delay(1);
+                << "  ╠═══════════════════════════════════════╣\n"
+                << "  ║  ROOT DIRECTORY: " << rootName << "   \n"
+                << "  ║  PROJECT FOLDER: " << dir.directory << "\n"
+                << "  ╚═══════════════════════════════════════╝\n\n";
+            std::cout << Color::brightCyan << "PRESS ENTER TO CONTINUE..." << Color::reset;
+            std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+            std::cin.get();
             clearConsole();
             rootIsset = true;
             return true;
