@@ -85,7 +85,14 @@ bool getRootReady() {
     std::cin >> x;
     if (x == 0) {
         clearConsole();
-        std::cout << Color::brightCyan << "CLOSING APPLICATION, SEE YOU SOON...!\n";
+        std::cout
+            << Color::brightCyan
+            << "  ╔═══════════════════════════════════════╗\n"
+            << "  ║            SEE YOU SOON...!           ║\n"
+            << "  ╠═══════════════════════════════════════╣\n"
+            << "  ║  ECHO MAIL | TELEGRAM: ECHOVSL        ║\n"
+            << "  ╚═══════════════════════════════════════╝\n"
+            << Color::reset;
         delay(2);
         clearConsole();
         return false;
@@ -94,17 +101,27 @@ bool getRootReady() {
     projectDirectory dir;
 
     auto getProjectName = [&](const std::string& rootName) -> bool {
-        dummyheader();
         std::cout
-            << "ROOT DIRECTORY SET: " << rootName << "\n"
-            << "CREATE OR SET PROJECT NAME: ";
+            << Color::brightCyan
+            << "  ╔═══════════════════════════════════════╗\n"
+            << "  ║         SET PROJECT DIRECTORY         ║\n"
+            << "  ╠═══════════════════════════════════════╣\n"
+            << "  ║  ROOT : " << rootName << "\n"
+            << "  ╚═══════════════════════════════════════╝\n"
+            << "\n"
+            << "  CREATE OR SET PROJECT NAME: ";
         std::cin >> dir.directory;
 
         if (dir.directory.empty() || hasSpecialChar(dir.directory)) {
             clearConsole();
-            std::cout << Color::brightRed
-                << "[ERR] PROJECT NAME CANNOT BE EMPTY OR CONTAIN SPECIAL CHARACTERS\n"
-                ;
+            std::cout
+                << Color::brightRed
+                << "  ╔═══════════════════════════════════════╗\n"
+                << "  ║         ✘ INVALID PROJECT NAME        ║\n"
+                << "  ╠═══════════════════════════════════════╣\n"
+                << "  ║  NAME CANNOT BE EMPTY OR CONTAIN      ║\n"
+                << "  ║  SPECIAL CHARACTERS                   ║\n"
+                << "  ╚═══════════════════════════════════════╝\n";
             delay(2);
             return getRootReady();
         }
@@ -112,14 +129,25 @@ bool getRootReady() {
         dir.root = rootName;
 
         if (ProjectDirectoryIsReady(dir)) {
-            std::cout << Color::brightCyan << "[INF] PROJECT DIRECTORY IS READY!\n";
+            std::cout
+                << Color::brightCyan
+                << "  ╔═══════════════════════════════════════╗\n"
+                << "  ║      ✔  PROJECT DIRECTORY READY       ║\n"
+                << "  ╚═══════════════════════════════════════╝\n"
+                << Color::reset;
             delay(1);
             clearConsole();
             rootIsset = true;
             return true;
         }
 
-        std::cout << Color::brightRed << "[ERR] FAILED TO SET PROJECT DIRECTORY\n";
+        clearConsole();
+        std::cout
+            << Color::brightRed
+            << "  ╔═══════════════════════════════════════╗\n"
+            << "  ║      ✘  FAILED TO SET DIRECTORY       ║\n"
+            << "  ╚═══════════════════════════════════════╝\n"
+            << Color::reset;
         delay(2);
         return false;
         };
@@ -154,7 +182,14 @@ void handleSender() {
     if (std::cin.fail() || i < 0 || i > 2) {
         std::cin.clear();
         std::cin.ignore(10000, '\n');
-        std::cout << Color::brightRed << "[ERR] INVALID CHOICE, PLEASE TRY AGAIN\n";
+        std::cout
+            << Color::brightRed
+            << "  ╔═══════════════════════════════════════╗\n"
+            << "  ║      ✘  INVALID CHOICE                ║\n"
+            << "  ╠═══════════════════════════════════════╣\n"
+            << "  ║  PLEASE TRY AGAIN, OPTIONS [1, 2]     ║\n"
+            << "  ╚═══════════════════════════════════════╝\n"
+            << Color::reset;
         delay(2);
         clearConsole();
         return handleSender();
@@ -164,7 +199,15 @@ void handleSender() {
 
     if (i == 1) {
         clearConsole();
-        std::cout << Color::brightYellow << "[INF] MICROSOFT OFFICE 365 COMING SOON\n";
+        std::cout
+            << Color::brightYellow
+            << "  ╔═══════════════════════════════════════╗\n"
+            << "  ║      ⚡ COMING SOON                    ║\n"
+            << "  ╠═══════════════════════════════════════╣\n"
+            << "  ║  MICROSOFT OFFICE 365 INTEGRATION     ║\n"
+            << "  ║  IS CURRENTLY UNDER DEVELOPMENT       ║\n"
+            << "  ╚═══════════════════════════════════════╝\n"
+            << Color::reset;
         delay(2);
         return;
     }
@@ -189,7 +232,14 @@ void handleSender() {
         if (std::cin.fail() || j < 0 || j > 2) {
             std::cin.clear();
             std::cin.ignore(10000, '\n');
-            std::cout << Color::brightRed << "[ERR] INVALID CHOICE, PLEASE TRY AGAIN\n";
+            std::cout
+                << Color::brightRed
+                << "  ╔═══════════════════════════════════════╗\n"
+                << "  ║      ✘  INVALID CHOICE                ║\n"
+                << "  ╠═══════════════════════════════════════╣\n"
+                << "  ║  PLEASE TRY AGAIN, OPTIONS [1, 2]     ║\n"
+                << "  ╚═══════════════════════════════════════╝\n"
+                << Color::reset;
             delay(2);
             clearConsole();
             return handleSender();
@@ -198,22 +248,63 @@ void handleSender() {
         if (j == 0) return;
 
         if (j == 1) {
-            sender("CONSTANT")
-                ? std::cout << Color::brightCyan << "[INF] CONSTANT EMAIL SENDER COMPLETED SUCCESSFULLY.\n" << Color::reset
-                : std::cout << Color::brightRed << "[ERR] CONSTANT EMAIL SENDER FAILED.\n";
+            if (sender("CONSTANT")) {
+                std::cout
+                    << Color::brightCyan
+                    << "  ╔═══════════════════════════════════════╗\n"
+                    << "  ║    CONSTANT OUTBOUND SESSION CLOSED   ║\n"
+                    << "  ╠═══════════════════════════════════════╣\n"
+                    << "  ║  STATUS : ✔  SUCCESSFUL               ║\n"
+                    << "  ╚═══════════════════════════════════════╝\n"
+                    << Color::reset;
+            }
+            else {
+                std::cout
+                    << Color::brightRed
+                    << "  ╔═══════════════════════════════════════╗\n"
+                    << "  ║    CONSTANT OUTBOUND SESSION CLOSED   ║\n"
+                    << "  ╠═══════════════════════════════════════╣\n"
+                    << "  ║  STATUS : ✘  FAILED                   ║\n"
+                    << "  ╚═══════════════════════════════════════╝\n"
+                    << Color::reset;
+            }
         }
 
         if (j == 2) {
             clearConsole();
             char c;
-            std::cout << Color::brightCyan
-                << "[INF] BEWARE THAT IF FLAG {user_email} IS MISSING IN YOUR LETTER, PROGRAM WILL FAIL\n"
-                << "DO YOU WANT TO CONTINUE? (Y/N): ";
+            std::cout
+                << Color::brightCyan
+                << "  ╔═══════════════════════════════════════╗\n"
+                << "  ║          ⚠  VARIABLE NOTICE           ║\n"
+                << "  ╠═══════════════════════════════════════╣\n"
+                << "  ║  FLAG {user_email} MUST BE PRESENT    ║\n"
+                << "  ║  IN YOUR LETTER OR PROGRAM WILL FAIL  ║\n"
+                << "  ╚═══════════════════════════════════════╝\n"
+                << "\n"
+                << "  DO YOU WANT TO CONTINUE? (Y/N): " << Color::reset;
             std::cin >> c;
             if (c == 'y' || c == 'Y') {
-                sender("VARIABLE")
-                    ? std::cout << Color::brightCyan << "[INF] VARIABLE EMAIL SENDER COMPLETED SUCCESSFULLY.\n" << Color::reset
-                    : std::cout << Color::brightRed << "[ERR] VARIABLE EMAIL SENDER FAILED.\n";
+                if (sender("VARIABLE")) {
+                    std::cout
+                        << Color::brightCyan
+                        << "  ╔═══════════════════════════════════════╗\n"
+                        << "  ║    VARIABLE OUTBOUND SESSION CLOSED   ║\n"
+                        << "  ╠═══════════════════════════════════════╣\n"
+                        << "  ║  STATUS : ✔  SUCCESSFUL               ║\n"
+                        << "  ╚═══════════════════════════════════════╝\n"
+                        << Color::reset;
+                }
+                else {
+                    std::cout
+                        << Color::brightRed
+                        << "  ╔═══════════════════════════════════════╗\n"
+                        << "  ║    VARIABLE OUTBOUND SESSION CLOSED   ║\n"
+                        << "  ╠═══════════════════════════════════════╣\n"
+                        << "  ║  STATUS : ✘  FAILED                   ║\n"
+                        << "  ╚═══════════════════════════════════════╝\n"
+                        << Color::reset;
+                }
             }
         }
     }
@@ -230,23 +321,66 @@ int main() {
         switch (choice) {
         case 0:
             clearConsole();
-            std::cout << Color::brightCyan << "CLOSING APPLICATION, SEE YOU SOON...!\n";
+            std::cout
+                << Color::brightCyan
+                << "  ╔═══════════════════════════════════════╗\n"
+                << "  ║            SEE YOU SOON...!           ║\n"
+                << "  ╠═══════════════════════════════════════╣\n"
+                << "  ║  ECHO MAIL | TELEGRAM: ECHOVSL        ║\n"
+                << "  ╚═══════════════════════════════════════╝\n"
+                << Color::reset;
             delay(2);
             clearConsole();
             return 0;
 
         case 1:
             programheader("EMAIL EXTRACTOR");
-            extractor()
-                ? std::cout << Color::brightCyan << "[INF] EXTRACTION COMPLETED SUCCESSFULLY.\n" << Color::reset
-                : std::cout << Color::brightRed << "[ERR] EXTRACTION FAILED.\n";
+            clearConsole();
+            if (extractor()) {
+                std::cout
+                    << Color::brightCyan
+                    << "  ╔═══════════════════════════════════════╗\n"
+                    << "  ║         EXTRACTION COMPLETE           ║\n"
+                    << "  ╠═══════════════════════════════════════╣\n"
+                    << "  ║  STATUS : ✔  SUCCESSFUL               ║\n"
+                    << "  ╚═══════════════════════════════════════╝\n"
+                    << Color::reset;
+            }
+            else {
+                std::cout
+                    << Color::brightRed
+                    << "  ╔═══════════════════════════════════════╗\n"
+                    << "  ║         EXTRACTION COMPLETE           ║\n"
+                    << "  ╠═══════════════════════════════════════╣\n"
+                    << "  ║  STATUS : ✘  FAILED                   ║\n"
+                    << "  ╚═══════════════════════════════════════╝\n"
+                    << Color::reset;
+            }
             break;
 
         case 2:
             programheader("SORTER");
-            sorter()
-                ? std::cout << Color::brightCyan << "[INF] EMAIL SORTER COMPLETED SUCCESSFULLY.\n" << Color::reset
-                : std::cout << Color::brightRed << "[ERR] EMAIL SORTER FAILED.\n";
+            clearConsole();
+            if (sorter()) {
+                std::cout
+                    << Color::brightCyan
+                    << "  ╔═══════════════════════════════════════╗\n"
+                    << "  ║         LEAD SORTER COMPLETE          ║\n"
+                    << "  ╠═══════════════════════════════════════╣\n"
+                    << "  ║  STATUS : ✔  SUCCESSFUL               ║\n"
+                    << "  ╚═══════════════════════════════════════╝\n"
+                    << Color::reset;
+            }
+            else {
+                std::cout
+                    << Color::brightRed
+                    << "  ╔═══════════════════════════════════════╗\n"
+                    << "  ║         LEAD SORTER COMPLETE          ║\n"
+                    << "  ╠═══════════════════════════════════════╣\n"
+                    << "  ║  STATUS : ✘  FAILED                   ║\n"
+                    << "  ╚═══════════════════════════════════════╝\n"
+                    << Color::reset;
+            }
             break;
 
         case 3:
@@ -256,23 +390,55 @@ int main() {
 
         case 4:
             programheader("SMTP TESTER");
-            smtptester()
-                ? std::cout << Color::brightCyan << "[INF] SMTP TESTER COMPLETED SUCCESSFULLY.\n" << Color::reset
-                : std::cout << Color::brightRed << "[ERR] SMTP TESTER FAILED.\n";
+            clearConsole();
+            if (smtptester()) {
+                std::cout
+                    << Color::brightCyan
+                    << "  ╔═══════════════════════════════════════╗\n"
+                    << "  ║         SMTP TESTER COMPLETE          ║\n"
+                    << "  ╠═══════════════════════════════════════╣\n"
+                    << "  ║  STATUS : ✔  SUCCESSFUL               ║\n"
+                    << "  ╚═══════════════════════════════════════╝\n"
+                    << Color::reset;
+            }
+            else {
+                std::cout
+                    << Color::brightRed
+                    << "  ╔═══════════════════════════════════════╗\n"
+                    << "  ║         SMTP TESTER COMPLETE          ║\n"
+                    << "  ╠═══════════════════════════════════════╣\n"
+                    << "  ║  STATUS : ✘  FAILED                   ║\n"
+                    << "  ╚═══════════════════════════════════════╝\n"
+                    << Color::reset;
+            }
             break;
 
         default:
-            std::cout << Color::brightRed << "[ERR] INVALID CHOICE, PLEASE TRY AGAIN\n";
+            std::cout
+                << Color::brightRed
+                << "  ╔═══════════════════════════════════════╗\n"
+                << "  ║      ✘  INVALID CHOICE                ║\n"
+                << "  ╠═══════════════════════════════════════╣\n"
+                << "  ║  PLEASE TRY AGAIN, OPTIONS            ║\n"
+                << "  ╚═══════════════════════════════════════╝\n"
+                << Color::reset;
             delay(1);
             continue;
         }
 
         char ch;
-        std::cout << Color::brightCyan << "\n[INF] DO YOU WANT TO RETURN HOME? (Y/N): ";
+        std::cout << Color::brightCyan << "\n[OPT] DO YOU WANT TO RETURN HOME? (Y/N): ";
         std::cin >> ch;
         if (ch != 'y' && ch != 'Y') {
             clearConsole();
-            std::cout << Color::brightCyan << "CLOSING APPLICATION, SEE YOU SOON...!\n" << Color::reset;
+            std::cout
+                << Color::brightCyan
+                << "  ╔═══════════════════════════════════════╗\n"
+                << "  ║            SEE YOU SOON...!           ║\n"
+                << "  ╠═══════════════════════════════════════╣\n"
+                << "  ║  ECHO MAIL | TELEGRAM: ECHOVSL        ║\n"
+                << "  ╚═══════════════════════════════════════╝\n"
+                << Color::reset;
             delay(2);
             clearConsole();
             return 0;

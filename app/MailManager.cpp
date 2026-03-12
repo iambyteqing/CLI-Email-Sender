@@ -72,7 +72,7 @@ bool sorter() {
     if (x == 1) {
         char c;
         std::variant<std::set<std::string>, std::unordered_set<std::string>> container;
-        std::cout << Color::brightCyan << "[INF] DO YOU WANT DATA SORTED ALPHABETICAL ORDER? (Y/N)\n ";
+        std::cout << Color::brightCyan << "[OPT] DO YOU WANT DATA SORTED ALPHABETICAL ORDER? (Y/N)\n ";
         std::cin >> c;
         if (c == 'y' || c == 'Y') {
             container = std::set<std::string>{};
@@ -276,8 +276,11 @@ bool extractor() {
         << "  ╠═══════════════════════════════════════════╣\n"
         << "  ║ " << results.size() << " EMAILS EXTRACTED \n"
         << "  ╚═══════════════════════════════════════════╝\n"
-        << "\n"
-        << Color::reset;
+        << "\n";
+    std::cout << Color::brightCyan << "PRESS ENTER TO CONTINUE..." << Color::reset;
+    std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+    std::cin.get();
+    clearConsole();
     return true;
 }
 bool smtptester() {
@@ -530,7 +533,10 @@ bool smtptester() {
         << "  ║  LIVE  : " << successCount << "\n"
         << "  ║  DEAD  : " << failCount << "\n"
         << "  ║  TOTAL : " << totalTested << "\n"
-        << "  ╚═══════════════════════════════════════╝\n"
-        << Color::reset;
+        << "  ╚═══════════════════════════════════════╝\n";
+    std::cout << Color::brightCyan << "PRESS ENTER TO CONTINUE..." << Color::reset;
+    std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+    std::cin.get();
+    clearConsole();
     return successCount > 0;
 }
