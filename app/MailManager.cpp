@@ -49,7 +49,7 @@ bool sorter() {
             << "  ║  RAW.TXT IS EMPTY                     ║\n"
             << "  ║  UPLOAD DATA AND TRY AGAIN            ║\n"
             << "  ╚═══════════════════════════════════════╝\n"
-            << Color::reset;
+            ;
         return sorter();
     }
     int x;
@@ -65,7 +65,7 @@ bool sorter() {
         << "  ║  [0]  EXIT                            ║\n"
         << "  ╚═══════════════════════════════════════╝\n"
         << "\n"
-        << "  CHOOSE OPERATION: " << Color::reset;
+        << "  CHOOSE OPERATION: ";
     std::cin >> x;
     if (x == 0) return true;
 
@@ -145,8 +145,8 @@ bool sorter() {
             << "\n"
             << "  TOTAL EMAILS: " << std::setw(13) << totalLines << "\n"
             << "  ══════════════════════════╩════════════════════════\n"
-            << Color::reset;
-        std::cout << Color::brightCyan << "PRESS ENTER TO CONTINUE..." << Color::reset;
+            ;
+        std::cout << Color::brightCyan << "PRESS ENTER TO CONTINUE...";
         std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
         std::cin.get();
         clearConsole();
@@ -186,7 +186,7 @@ bool extractor() {
             << "  ║  RAW.TXT IS EMPTY                     ║\n"
             << "  ║  UPLOAD DATA AND TRY AGAIN            ║\n"
             << "  ╚═══════════════════════════════════════╝\n"
-            << Color::reset;
+            ;
         return extractor();
     }
     std::ifstream inputfile(raw, std::ios::binary);
@@ -215,7 +215,7 @@ bool extractor() {
                 << "  ║  CPU THREADS : " << maxThreads << "\n"
                 << "  ╚═══════════════════════════════════════╝\n"
                 << "\n"
-                << "CHOOSE THREADS TO USE (MIN 2, MAX " << maxThreads - 2 << "): " << Color::reset;
+                << "CHOOSE THREADS TO USE (MIN 2, MAX " << maxThreads - 2 << "): ";
             std::cin >> numThreads;
             if (std::cin.fail() || numThreads < 2 || numThreads > maxThreads - 2) {
                 std::cin.clear();
@@ -237,7 +237,7 @@ bool extractor() {
         << "  ║  " << numThreads << " THREADS ARE CURRENTLY IN USE       ║\n"
         << "  ╚═══════════════════════════════════════╝\n"
         << "\n"
-        << Color::reset;
+        ;
 
     size_t chunkSize = fileSize / numThreads;
     std::vector<std::thread> threads;
@@ -277,7 +277,7 @@ bool extractor() {
         << "  ║ " << results.size() << " EMAILS EXTRACTED \n"
         << "  ╚═══════════════════════════════════════════╝\n"
         << "\n";
-    std::cout << Color::brightCyan << "PRESS ENTER TO CONTINUE..." << Color::reset;
+    std::cout << Color::brightCyan << "PRESS ENTER TO CONTINUE...";
     std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
     std::cin.get();
     clearConsole();
@@ -355,7 +355,17 @@ bool smtptester() {
     inputFile.close();
 
     if (smtps.empty()) {
-        std::cout << Color::brightRed << "[ERR] NO VALID SMTP ENTRIES FOUND IN RAW.TXT\n";
+        clearConsole();
+        std::cout
+            << Color::brightRed
+            << "  ╔═══════════════════════════════════════╗\n"
+            << "  ║      ✘  NO VALID SMTP ENTRIES         ║\n"
+            << "  ╠═══════════════════════════════════════╣\n"
+            << "  ║  CHECK RAW.TXT AND TRY AGAIN          ║\n"
+            << "  ╚═══════════════════════════════════════╝\n"
+            ;
+        delay(2);
+        clearConsole();
         return false;
     }
     std::string recipient;
@@ -367,7 +377,7 @@ bool smtptester() {
         << "  ║  SMTP(S) LOADED : " << smtps.size() << "\n"
         << "  ╚═══════════════════════════════════════╝\n"
         << "\n"
-        << "  ENTER TEST EMAIL ADDRESS: " << Color::reset;
+        << "  ENTER TEST EMAIL ADDRESS: ";
     std::cin >> recipient;
     size_t numThreads = 1;
     if (smtps.size() >= 10) {
@@ -382,14 +392,18 @@ bool smtptester() {
                 << "  ╠═══════════════════════════════════════╣\n"
                 << "  ║  CPU THREADS : " << maxThreads << "\n"
                 << "  ╚═══════════════════════════════════════╝\n\n"
-                << "  SPECIFY THREADS (MIN 2, MAX " << maxThreads - 2 << "): " << Color::reset;
+                << "  SPECIFY THREADS (MIN 2, MAX " << maxThreads - 2 << "): ";
             std::cin >> numThreads;
             if (std::cin.fail() || numThreads < 2 || numThreads > maxThreads - 2) {
                 std::cin.clear();
                 std::cin.ignore(10000, '\n');
-                std::cout << Color::brightRed
-                    << "[ERR] INVALID INPUT. USE BETWEEN 2 AND " << maxThreads - 2 << " THREADS.\n"
-                    ;
+                std::cout
+                    << Color::brightRed
+                    << "  ╔═══════════════════════════════════════╗\n"
+                    << "  ║      ✘  INVALID THREADS CHOICE        ║\n"
+                    << "  ╠═══════════════════════════════════════╣\n"
+                    << "  ║  USE BETWEEN 2 AND " << maxThreads - 1 << " THREADS\n"
+                    << "  ╚═══════════════════════════════════════╝\n";
                 delay(2);
                 clearConsole();
                 numThreads = 0;
@@ -400,14 +414,26 @@ bool smtptester() {
     std::ofstream liveFile(live, std::ios::app);
     std::ofstream failFile(fail, std::ios::app);
     if (!liveFile || !failFile) {
-        std::cout << Color::brightRed << "[ERR] FAILED TO OPEN OUTPUT FILES\n";
+        std::cout
+            << Color::brightRed
+            << "  ╔═══════════════════════════════════════╗\n"
+            << "  ║    ✘  FAILED TO OPEN OUTPUT FILES     ║\n"
+            << "  ╠═══════════════════════════════════════╣\n"
+            << "  ║ CONFIRM YOUR FILES EXIST AND RETRY    ║\n"
+            << "  ╚═══════════════════════════════════════╝\n"
+            ;
         return false;
     }
 
     clearConsole();
+
     std::cout
         << Color::brightCyan
-        << "[INF] SMTP TESTER RUNNING WITH " << numThreads << " THREAD(S)...\n\n"
+        << "  ╔═══════════════════════════════════════╗\n"
+        << "  ║         SMTP TESTER RUNNING           ║\n"
+        << "  ╠═══════════════════════════════════════╣\n"
+        << "  ║  USING " << numThreads << " THREAD(S)\n"
+        << "  ╚═══════════════════════════════════════╝\n"
         ;
     std::vector<SMTPCredential> throttled;
     std::mutex throttledMutex;
@@ -450,9 +476,17 @@ bool smtptester() {
 
             case SMTPResult::SUCCESS:
                 ++successCount;
-                std::cout << Color::brightCyan
-                    << "[" << idx << "] [LIVE] " << cred.host << "|" << cred.port
-                    << "|" << cred.username << "|" << cred.password << "\n";
+                std::cout
+                    << Color::brightGreen
+                    << "  ╔═══════════════════════════════════════╗\n"
+                    << "  ║  [" << idx << "]  ✔  SMTP IS LIVE  \n"
+                    << "  ╠═══════════════════════════════════════╣\n"
+                    << "  ║  STATUS : ACTIVE                      ║\n"
+                    << "  ║  HOST : " << cred.host << "\n"
+                    << "  ║  PORT : " << cred.port << "\n"
+                    << "  ║  USER : " << cred.username << "\n"
+                    << "  ║  PASS : " << cred.password << "\n"
+                    << "  ╚═══════════════════════════════════════╝\n";
                 {
                     std::lock_guard<std::mutex> l(liveMutex);
                     liveFile << cred.raw() << "\n";
@@ -463,9 +497,18 @@ bool smtptester() {
             case SMTPResult::THROTTLED:
                 if (isRetry) {
                     ++failCount;
-                    std::cout << Color::brightRed
-                        << "[" << idx << "] [DEAD] (THROTTLED->DEAD) " << cred.host << "|" << cred.port
-                        << "|" << cred.username << "|" << cred.password << "\n";
+                    std::cout
+                        << Color::brightRed
+                        << "  ╔═══════════════════════════════════════╗\n"
+                        << "  ║  [" << idx << "] ✘  SMTP IS THROTTLED → DEAD  \n"
+                        << "  ╠═══════════════════════════════════════╣\n"
+                        << "  ║  STATUS : THROTTLED → DEAD            ║\n"
+                        << "  ║  HOST   : " << cred.host << "\n"
+                        << "  ║  PORT   : " << cred.port << "\n"
+                        << "  ║  USER   : " << cred.username << "\n"
+                        << "  ║  PASS   : " << cred.password << "\n"
+                        << "  ╚═══════════════════════════════════════╝\n"
+                        ;
                     {
                         std::lock_guard<std::mutex> l(failMutex);
                         failFile << cred.raw() << "\n";
@@ -473,9 +516,18 @@ bool smtptester() {
                     }
                 }
                 else {
-                    std::cout << Color::brightYellow
-                        << "[" << idx << "] [THROTTLED] QUEUED FOR RETRY: " << cred.host
-                        << "|" << cred.username << "|" << cred.password << "\n";
+
+                    std::cout
+                        << Color::brightYellow
+                        << "  ╔═══════════════════════════════════════╗\n"
+                        << "  ║  [" << idx << "] ⚠ SMTP IS THROTTLED  \n"
+                        << "  ╠═══════════════════════════════════════╣\n"
+                        << "  ║  STATUS : QUEUED FOR RETRY            ║\n"
+                        << "  ║  HOST   : " << cred.host << "\n"
+                        << "  ║  USER   : " << cred.username << "\n"
+                        << "  ║  PASS   : " << cred.password << "\n"
+                        << "  ╚═══════════════════════════════════════╝\n"
+                        ;
                     {
                         std::lock_guard<std::mutex> l(throttledMutex);
                         throttled.push_back(cred);
@@ -486,9 +538,18 @@ bool smtptester() {
             case SMTPResult::DEAD:
             case SMTPResult::UNKNOWN:
                 ++failCount;
-                std::cout << Color::brightRed
-                    << "[" << idx << "] [DEAD] " << cred.host << "|" << cred.port
-                    << "|" << cred.username << "|" << cred.password << "\n";
+                std::cout
+                    << Color::brightRed
+                    << "  ╔═══════════════════════════════════════╗\n"
+                    << "  ║  [" << idx << "] ✘ SMTP IS DEAD \n"
+                    << "  ╠═══════════════════════════════════════╣\n"
+                    << "  ║  STATUS : FAILED                      ║\n"
+                    << "  ║  HOST : " << cred.host << "\n"
+                    << "  ║  PORT : " << cred.port << "\n"
+                    << "  ║  USER : " << cred.username << "\n"
+                    << "  ║  PASS : " << cred.password << "\n"
+                    << "  ╚═══════════════════════════════════════╝\n"
+                    ;
                 {
                     std::lock_guard<std::mutex> l(failMutex);
                     failFile << cred.raw() << "\n";
@@ -515,8 +576,14 @@ bool smtptester() {
 
     runThreaded(smtps, false);
     if (!throttled.empty()) {
-        std::cout << Color::brightYellow
-            << "\n[INF] RETESTING " << throttled.size() << " THROTTLED SMTP(S)...\n\n"
+        std::cout
+            << Color::brightYellow
+            << "\n\n"
+            << "  ╔═══════════════════════════════════════╗\n"
+            << "  ║      ⚠ RETESTING THROTTLED SMTPS      ║\n"
+            << "  ╠═══════════════════════════════════════╣\n"
+            << "  ║  " << throttled.size() << " ARE QUEUED FOR RETEST.\n"
+            << "  ╚═══════════════════════════════════════╝\n"
             ;
         delay(3);
         std::vector<SMTPCredential> retryList = throttled;
@@ -528,13 +595,13 @@ bool smtptester() {
     std::cout
         << Color::brightCyan
         << "  ╔═══════════════════════════════════════╗\n"
-        << "  ║          SMTP TESTER SUMMARY          ║\n"
+        << "  ║       TOTAL SMTP TESTER SUMMARY       ║\n"
         << "  ╠═══════════════════════════════════════╣\n"
         << "  ║  LIVE  : " << successCount << "\n"
         << "  ║  DEAD  : " << failCount << "\n"
         << "  ║  TOTAL : " << totalTested << "\n"
         << "  ╚═══════════════════════════════════════╝\n";
-    std::cout << Color::brightCyan << "PRESS ENTER TO CONTINUE..." << Color::reset;
+    std::cout << Color::brightCyan << "PRESS ENTER TO CONTINUE...";
     std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
     std::cin.get();
     clearConsole();

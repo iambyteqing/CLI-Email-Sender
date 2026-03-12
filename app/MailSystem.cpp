@@ -12,8 +12,15 @@ bool sender(const std::string& type) {
     if (!prepareEmailSenderFiles(type)) return false;
     clearConsole();
     char c;
-    std::cout << Color::brightYellow << "[WAR] CONFIRM THAT " << type << " SESSION FILES ARE NOT EMPTY\n"
-        << Color::brightGreen << "DO YOU WANT TO CONTINUE: (Y/N) ";
+    std::cout
+        << Color::brightYellow
+        << "  ╔═══════════════════════════════════════╗\n"
+        << "  ║      ⚠  SESSION FILES CHECK           ║\n"
+        << "  ╠═══════════════════════════════════════╣\n"
+        << "  ║  CONFIRM " << type << " FILES ARE NOT EMPTY\n"
+        << "  ╚═══════════════════════════════════════╝\n"
+        << "\n"
+        << "  DO YOU WANT TO CONTINUE? (Y/N): " << Color::reset;
     std::cin >> c;
     if (c != 'y' && c != 'Y') return true;
 
@@ -47,7 +54,14 @@ bool sender(const std::string& type) {
 
     std::ifstream letterFile(letter);
     if (!letterFile) {
-        std::cout << Color::brightRed << "[ERR] FAILED TO READ LETTER FILE\n";
+        std::cout
+            << Color::brightRed
+            << "  ╔═══════════════════════════════════════╗\n"
+            << "  ║      ✘  FAILED TO READ LETTER         ║\n"
+            << "  ╠═══════════════════════════════════════╣\n"
+            << "  ║  CHECK LETTER FILE AND TRY AGAIN      ║\n"
+            << "  ╚═══════════════════════════════════════╝\n"
+            << Color::reset;
         return false;
     }
     std::string letterContent((std::istreambuf_iterator<char>(letterFile)),
@@ -103,16 +117,20 @@ bool sender(const std::string& type) {
                     smtpList.push_back({ host, user, pass, std::stoi(portStr) });
                 }
                 catch (...) {
-                    std::cout << Color::brightRed
-                        << "[ERR] SKIPPING INVALID SMTP: " << line << "\n"
-                        ;
+                    std::cout
+                        << Color::brightRed
+                        << "  ╔═══════════════════════════════════════╗\n"
+                        << "  ║      ✘  INVALID SMTP SKIPPED          ║\n"
+                        << "  ╠═══════════════════════════════════════╣\n"
+                        << "  ║  ENTRY : " << line << "\n"
+                        << "  ╚═══════════════════════════════════════╝\n"
+                        << Color::reset;
                 }
             }
         }
     }
-
+    clearConsole();
     if (smtpList.empty()) {
-        clearConsole();
         std::cout
             << Color::brightRed
             << "  ╔═══════════════════════════════════════╗\n"
@@ -124,7 +142,6 @@ bool sender(const std::string& type) {
         delay(2);
         return false;
     }
-    clearConsole();
     std::cout
         << Color::brightCyan
         << "  ╔═══════════════════════════════════════╗\n"
@@ -142,11 +159,10 @@ bool sender(const std::string& type) {
     size_t numThreads = 2;
 
     do {
-
         std::cout
             << Color::brightCyan
             << "  ╔═══════════════════════════════════════╗\n"
-            << "  ║         THREAD CONFIGURATION          ║\n"
+            << "  ║        THREAD(S) CONFIGURATION        ║\n"
             << "  ╠═══════════════════════════════════════╣\n"
             << "  ║ YOUR DEVICE SUPPORTS UP TO " << maxThreads << " THREADS ║\n"
             << "  ╚═══════════════════════════════════════╝\n"
@@ -160,7 +176,7 @@ bool sender(const std::string& type) {
             std::cout
                 << Color::brightRed
                 << "  ╔═══════════════════════════════════════╗\n"
-                << "  ║      ✘  INVALID THREAD COUNT          ║\n"
+                << "  ║     ✘  INVALID THREAD(S) CHOICE       ║\n"
                 << "  ╠═══════════════════════════════════════╣\n"
                 << "  ║  USE BETWEEN 2 AND " << maxThreads << " THREADS\n"
                 << "  ╚═══════════════════════════════════════╝\n"
@@ -199,7 +215,7 @@ bool sender(const std::string& type) {
                 << "  ╔═══════════════════════════════════════╗\n"
                 << "  ║         SMTP ROTATION AVAILABLE       ║\n"
                 << "  ╠═══════════════════════════════════════╣\n"
-                << "  ║  TOTAL OF " << smtpList.size() << " SMTPS FOUND               ║\n"
+                << "  ║  TOTAL OF " << smtpList.size() << " SMTPS FOUND\n"
                 << "  ╚═══════════════════════════════════════╝\n"
                 << "\n"
                 << "  ROTATE SMTP EVERY HOW MANY SENDS: " << Color::reset;
@@ -227,24 +243,23 @@ bool sender(const std::string& type) {
     std::cout
         << Color::brightCyan
         << "  ╔═══════════════════════════════════════╗\n"
-        << "  ║      MAIL DISPATCH CONFIGURATION      ║\n"
+        << "  ║      EMAIL SESSION CONFIGURATION      ║\n"
         << "  ╠═══════════════════════════════════════╣\n"
-        << "  ║  THREADS   : " << numThreads << "\n"
-        << "  ║  FORMAT    : " << (letterIsHTML ? "HTML" : "PLAIN TEXT") << "\n"
-        << "  ║  SEND TYPE : " << type << "\n"
         << "  ║  LEADS     : " << leadList.size() << "\n"
         << "  ║  SMTP(S)   : " << smtpList.size() << "\n"
+        << "  ║  FORMAT    : " << (letterIsHTML ? "HTML" : "PLAIN TEXT") << "\n"
+        << "  ║  THREADS   : " << numThreads << "\n"
+        << "  ║  SEND TYPE : " << type << "\n"
+        << "  ║  ROTATE AFTER : " << rotateEvery << "\n"
         << "  ╚═══════════════════════════════════════╝\n"
         << "\n";
     if (smtpList.size() > 1)
         std::cout
         << Color::brightCyan
         << "  ╔═══════════════════════════════════════╗\n"
-        << "  ║         ROTATION CONFIGURED           ║\n"
+        << "  ║      EMAIL SESSION IN PROGRESS        ║\n"
         << "  ╠═══════════════════════════════════════╣\n"
-        << "  ║  ROTATE EVERY : " << rotateEvery << " SENDS\n"
-        << "  ╠═══════════════════════════════════════╣\n"
-        << "  ║  PRESS Q OR ESC TO INTERRUPT          ║\n"
+        << "  ║  PRESS Q OR ESC TO INTERRUPT PROCESS  ║\n"
         << "  ╚═══════════════════════════════════════╝\n"
         << Color::reset;
     delay(2);
@@ -255,8 +270,7 @@ bool sender(const std::string& type) {
     std::atomic<int>    deadSmtpCount(0);
     std::atomic<size_t> sendsSinceRotation(0);
 
-    std::mutex smtpMutex, sentMutex, failedMutex,
-        failedSmtpMutex, leadMutex, printMutex, rngMutex;
+    std::mutex smtpMutex, sentMutex, failedMutex, failedSmtpMutex, leadMutex, printMutex, rngMutex;
     std::vector<std::string> remainingLeads;
     size_t currentSmtpIndex = 0;
 
@@ -314,7 +328,7 @@ bool sender(const std::string& type) {
             if (stopRequested) {
                 std::lock_guard<std::mutex> lock(leadMutex);
                 remainingLeads.push_back(lead);
-                continue;
+                break;
             }
 
             SMTPCredential cred;
@@ -373,8 +387,7 @@ bool sender(const std::string& type) {
 
                 Poco::Net::SecureSMTPClientSession session(cred.host, cred.port);
                 session.setTimeout(Poco::Timespan(10, 0));
-                session.login(Poco::Net::SMTPClientSession::AUTH_LOGIN,
-                    cred.username, cred.password);
+                session.login(Poco::Net::SMTPClientSession::AUTH_LOGIN, cred.username, cred.password);
                 session.sendMessage(message);
                 session.close();
                 success = true;
