@@ -268,11 +268,11 @@ int main() {
         }
 
         char ch;
-        std::cout << "\n[INF] DO YOU WANT TO RETURN HOME? (Y/N): ";
+        std::cout << Color::brightCyan << "\n[INF] DO YOU WANT TO RETURN HOME? (Y/N): ";
         std::cin >> ch;
         if (ch != 'y' && ch != 'Y') {
             clearConsole();
-            std::cout << Color::brightCyan << "CLOSING APPLICATION, SEE YOU SOON...!\n";
+            std::cout << Color::brightCyan << "CLOSING APPLICATION, SEE YOU SOON...!\n" << Color::reset;
             delay(2);
             clearConsole();
             return 0;

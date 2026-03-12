@@ -126,8 +126,9 @@ bool sorter() {
         }
         std::cout << Color::brightCyan
             << "  ══════════════════════════╬════════════════════════\n"
-            << "    TOTAL DOMAINS : " << std::left << std::setw(8) << domainCount
-            << "    TOTAL EMAILS: " << std::setw(13) << totalLines << "\n"
+            << "  TOTAL DOMAINS : " << std::left << std::setw(8) << domainCount
+            << "\n"
+            << "  TOTAL EMAILS: " << std::setw(13) << totalLines << "\n"
             << "  ══════════════════════════╩════════════════════════\n"
             << Color::reset;
         std::cout << Color::brightCyan << "PRESS ENTER TO CONTINUE..." << Color::reset;
@@ -204,7 +205,7 @@ bool extractor() {
         << "  ╔═══════════════════════════════════════╗\n"
         << "  ║           EXTRACTOR RUNNING           ║\n"
         << "  ╠═══════════════════════════════════════╣\n"
-        << "  ║ THREADS IN USE : " << numThreads << "\n"
+        << "  ║ " << numThreads << " THREADS IN USE :   \n"
         << "  ╚═══════════════════════════════════════╝\n"
         << "\n"
         << Color::reset;
@@ -241,11 +242,11 @@ bool extractor() {
     clearConsole();
     std::cout
         << Color::brightCyan
-        << "  ╔═══════════════════════════════════════╗\n"
-        << "  ║           EXTRACTION SUMMARY          ║\n"
-        << "  ╠═══════════════════════════════════════╣\n"
-        << "  ║ TOTAL EMAILS EXTRACTED : " << results.size() << "\n"
-        << "  ╚═══════════════════════════════════════╝\n"
+        << "  ╔═══════════════════════════════════════════╗\n"
+        << "  ║           EXTRACTION SUMMARY              ║\n"
+        << "  ╠═══════════════════════════════════════════╣\n"
+        << "  ║ " << results.size() << " EMAILS EXTRACTED \n"
+        << "  ╚═══════════════════════════════════════════╝\n"
         << "\n"
         << Color::reset;
     return true;
