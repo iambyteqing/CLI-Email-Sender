@@ -46,10 +46,11 @@ bool sorter() {
             << "  ╔═══════════════════════════════════════╗\n"
             << "  ║       ✘  CAUTION NOTIFICATION         ║\n"
             << "  ╠═══════════════════════════════════════╣\n"
-            << "  ║  RAW.TXT IS EMPTY                     ║\n"
-            << "  ║  UPLOAD DATA AND TRY AGAIN            ║\n"
-            << "  ╚═══════════════════════════════════════╝\n"
-            ;
+            << "  ║  RAW.TXT IS EMPTY.                    ║\n"
+            << "  ║  UPLOAD DATA AND TRY AGAIN.           ║\n"
+            << "  ║  RESTARTING CURRENT PROGRAM...        ║\n"
+            << "  ╚═══════════════════════════════════════╝\n";
+        delay(2);
         return sorter();
     }
     int x;
@@ -153,7 +154,15 @@ bool sorter() {
         return true;
     }
 
-    std::cerr << Color::brightRed << "[ERR] INCORRECT ENTRY, PLEASE TRY AGAIN\n";
+    std::cerr
+        << Color::brightRed
+        << "  ╔═══════════════════════════════════════╗\n"
+        << "  ║      ✘  INCORRECT ENTRY ALERT         ║\n"
+        << "  ╠═══════════════════════════════════════╣\n"
+        << "  ║ RESTARTING CURRENT PROGRAM...         ║\n"
+        << "  ╚═══════════════════════════════════════╝\n"
+        << Color::reset;
+    delay(2);
     return sorter();
 }
 bool extractor() {
@@ -185,8 +194,8 @@ bool extractor() {
             << "  ╠═══════════════════════════════════════╣\n"
             << "  ║  RAW.TXT IS EMPTY                     ║\n"
             << "  ║  UPLOAD DATA AND TRY AGAIN            ║\n"
-            << "  ╚═══════════════════════════════════════╝\n"
-            ;
+            << "  ╚═══════════════════════════════════════╝\n";
+        delay(2);
         return extractor();
     }
     std::ifstream inputfile(raw, std::ios::binary);
