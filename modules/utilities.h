@@ -1,5 +1,6 @@
 #ifndef GENERAL_FUNCS
 #define GENERAL_FUNCS
+#include "consoleColorsNFormat.h"
 #include <iostream>
 #include <fstream>
 #include <string>
@@ -72,12 +73,56 @@ inline bool hasSpecialChar(const std::string& input) {
     return std::regex_search(input, pattern);
 }
 
-inline void clearConsole() {
+inline void clearConsole(const bool isEx = false) {
 #ifdef _WIN32
     system("cls");
 #else
     system("clear");
 #endif
+
+    std::time_t now = std::time(nullptr);
+    std::tm* tm = std::localtime(&now);
+    char        dateBuf[32];
+    std::strftime(dateBuf, sizeof(dateBuf), "%d %b %Y %Z", tm);
+
+#ifdef _WIN32
+    std::string os = "Windows";
+#elif defined(__APPLE__)
+    std::string os = "macOS";
+#else
+    std::string os = "Linux";
+#endif
+
+    int daysLeft = 30;
+    std::string planStr = std::to_string(daysLeft) + " DAYS LEFT";
+    std::string planColor = daysLeft <= 5
+        ? std::string(Color::brightRed)
+        : daysLeft <= 10
+        ? std::string(Color::brightYellow)
+        : std::string(Color::brightCyan);
+
+    std::cout
+        << Color::brightCyan
+        << "  ╔═══════════════════════════════════════════════════════════╗\n"
+        << "  ║  ECHO MAIL    |  TELEGRAM: ECHOVSL    |     VERSION 1.0   ║\n"
+        << "  ╠═══════════════╦═══════════════════════╦═══════════════════╣\n"
+        << "  ║  PLATFORM     ║  DATE                 ║  PLAN STATUS      ║\n"
+        << "  ║  " << std::left << std::setw(13) << os
+        << "║  " << std::setw(19) << dateBuf
+        << "  ║  " << planColor << std::setw(17) << planStr << Color::brightCyan << "║\n"
+        << "  ╠═══════════════╩═══════════════════════╩═══════════════════╣\n"
+        << "  ║  TELEGRAM : ECHOVSL                                       ║\n"
+        << "  ╚═══════════════════════════════════════════════════════════╝\n"
+        << "\n"
+        << Color::reset;
+
+    if (isEx) {
+#ifdef _WIN32
+        system("cls");
+#else
+        system("clear");
+#endif
+    }
 }
 
 inline void delay(int seconds) {

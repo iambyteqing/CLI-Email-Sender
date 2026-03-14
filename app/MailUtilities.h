@@ -1,5 +1,4 @@
 #include "../modules/utilities.h"
-#include "../modules/consoleColorsNFormat.h"
 
 #include <Poco/Exception.h>
 #include <Poco/Net/MailMessage.h>
@@ -139,30 +138,29 @@ inline std::string getTimestamp() {
 inline void printSentResult(int count, const std::string& lead, const std::string& senderName, const std::string& subject, const std::string& smtpUser) {
     std::cout
         << Color::brightCyan
-        << "┌──────────────────────────────────────────────────────────\n"
-        << "│ [INF] SENT SUCCESSFULLY\n"
-        << "├──────────────────────────────────────────────────────────\n"
-        << "│ " << Color::brightYellow << "TO      : " << lead << "\n"
-        << "│ " << Color::brightYellow << "FROM    : " << senderName << "\n"
-        << "│ " << Color::brightYellow << "SUBJECT : " << subject << "\n"
-        << "│ " << Color::brightYellow << "SMTP    : " << smtpUser << "\n"
-        << "│ " << Color::brightYellow << "TIME    : " << getTimestamp() << "\n" << Color::brightGreen
-        << "└──────────────────────────────────────────────────────────\n"
-        ;
+        << "  ╔════════════════════════════════════════════════════════════╗\n"
+        << "  ║                      ✔  SEND CONFIRMED                     ║\n"
+        << "  ╠════════════════════════════════════════════════════════════╣\n"
+        << "  ║  TO      : " << lead << "\n"
+        << "  ║  FROM    : " << senderName << "\n"
+        << "  ║  SUBJECT : " << subject << "\n"
+        << "  ║  SMTP    : " << smtpUser << "\n"
+        << "  ║  TIME    : " << getTimestamp() << "\n"
+        << "  ╚════════════════════════════════════════════════════════════╝\n"
+        << Color::reset;
 }
 
 inline void printFailedResult(int count, const std::string& lead, const std::string& senderName, const std::string& subject, const std::string& smtpUser) {
     std::cout
         << Color::brightRed
-        << "┌──────────────────────────────────────────────────────────\n"
-        << "│ [WAR] FAILED ATTEMPT\n"
-        << "├──────────────────────────────────────────────────────────\n"
-        << "│  " << Color::brightYellow << "TO      : " << lead << "\n"
-        << "│  " << Color::brightYellow << "FROM    : " << senderName << "\n"
-        << "│  " << Color::brightYellow << "SUBJECT : " << subject << "\n"
-        << "│  " << Color::brightYellow << "SMTP    : " << smtpUser << "\n"
-        << "│  " << Color::brightYellow << "TIME    : " << getTimestamp() << "\n" << Color::brightRed
-        << "└──────────────────────────────────────────────────────────\n"
-        ;
+        << "  ╔════════════════════════════════════════════════════════════╗\n"
+        << "  ║                      ✘  SEND FAILED                        ║\n"
+        << "  ╠════════════════════════════════════════════════════════════╣\n"
+        << "  ║  TO      : " << lead << "\n"
+        << "  ║  FROM    : " << senderName << "\n"
+        << "  ║  SUBJECT : " << subject << "\n"
+        << "  ║  SMTP    : " << smtpUser << "\n"
+        << "  ║  TIME    : " << getTimestamp() << "\n"
+        << "  ╚════════════════════════════════════════════════════════════╝\n";
 }
 #endif
