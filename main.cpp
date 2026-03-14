@@ -39,15 +39,6 @@ int homedisplay() {
     return x;
 }
 
-void dummyheader() {
-    clearConsole(false);
-    std::cout
-        << Color::brightCyan
-        << "═══════════════════════════════════════════════════════\n"
-        << " ECHOMAIL SET PROJECT DIRECTORY | TELEGRAM: ECHOVSL \n"
-        << "═══════════════════════════════════════════════════════\n";
-}
-
 void programheader(const std::string& header) {
     clearConsole(false);
     std::string title = header == "SORTER" ? "ECHO MAIL SORTER" : "ECHO " + header;
@@ -315,6 +306,9 @@ void handleSender() {
 }
 
 int main() {
+#if defined(__APPLE__) || defined(__unix__)
+    printf("\033[8;30;90t");  // 30 rows, 90 columns
+#endif
     if (!rootIsset) {
         if (!getRootReady()) return 0;
     }

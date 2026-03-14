@@ -78,15 +78,16 @@ inline void clearConsole(const bool isEx = false) {
     system("cls");
 #else
     system("clear");
+    printf("\033[H");  // move cursor to top left after clear
 #endif
 
     std::time_t now = std::time(nullptr);
     std::tm* tm = std::localtime(&now);
-    char        dateBuf[32];
-    std::strftime(dateBuf, sizeof(dateBuf), "%d %b %Y %Z", tm);
+    char dateBuf[32];
+    std::strftime(dateBuf, sizeof(dateBuf), "%02d %b %Y %Z", tm);
 
 #ifdef _WIN32
-    std::string os = "Windows";
+    std::string os = "WinOS";
 #elif defined(__APPLE__)
     std::string os = "macOS";
 #else
@@ -104,12 +105,11 @@ inline void clearConsole(const bool isEx = false) {
     std::cout
         << Color::brightCyan
         << "  ╔═══════════════════════════════════════════════════════════╗\n"
-        << "  ║  ECHO MAIL    |  TELEGRAM: ECHOVSL    |     VERSION 1.0   ║\n"
+        << "  ║  ECHO MAIL    ║  TELEGRAM: ECHOVSL    ║     VERSION 1.0   ║\n"
         << "  ╠═══════════════╦═══════════════════════╦═══════════════════╣\n"
-        << "  ║  PLATFORM     ║  DATE                 ║  PLAN STATUS      ║\n"
         << "  ║  " << std::left << std::setw(13) << os
         << "║  " << std::setw(19) << dateBuf
-        << "  ║  " << planColor << std::setw(17) << planStr << Color::brightCyan << "║\n"
+        << "  ║    " << planColor << std::setw(15) << planStr << Color::brightCyan << "║\n"
         << "  ╠═══════════════╩═══════════════════════╩═══════════════════╣\n"
         << "  ║  TELEGRAM : ECHOVSL                                       ║\n"
         << "  ╚═══════════════════════════════════════════════════════════╝\n"
@@ -121,6 +121,7 @@ inline void clearConsole(const bool isEx = false) {
         system("cls");
 #else
         system("clear");
+        printf("\033[H");  // move cursor to top left after clear
 #endif
     }
 }
