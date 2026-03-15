@@ -167,7 +167,7 @@ bool sender(const std::string& type) {
             << "  ║ YOUR DEVICE SUPPORTS UP TO " << maxThreads << " THREADS ║\n"
             << "  ╚═══════════════════════════════════════╝\n"
             << "\n"
-            << "  SPECIFY THREADS (MIN 2, MAX " << maxThreads << "): " << Color::reset;
+            << "  CHOOSE HOW MANY THREADS TO USE (MIN 2, MAX " << maxThreads << "): " << Color::reset;
         std::cin >> numThreads;
         if (std::cin.fail() || numThreads < 2 || numThreads > maxThreads) {
             std::cin.clear();
