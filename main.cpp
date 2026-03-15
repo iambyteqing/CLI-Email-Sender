@@ -7,9 +7,6 @@ int homedisplay() {
     std::cout
         << Color::brightCyan
         << "  ╔═══════════════════════════════════════╗\n"
-        << "  ║   ECHO MAIL  |  TELEGRAM: ECHOVSL     ║\n"
-        << "  ╚═══════════════════════════════════════╝\n\n"
-        << "  ╔═══════════════════════════════════════╗\n"
         << "  ║  [1]  EMAIL EXTRACTOR                 ║\n"
         << "  ║  [2]  EMAIL SORTER                    ║\n"
         << "  ║  [3]  EMAIL SENDER                    ║\n"

@@ -105,13 +105,13 @@ inline void clearConsole(const bool isEx = false) {
     std::cout
         << Color::brightCyan
         << "  ╔═══════════════════════════════════════════════════════════╗\n"
-        << "  ║  ECHO MAIL    ║  TELEGRAM: ECHOVSL    ║     VERSION 1.0   ║\n"
+        << "  ║  ECHO MAIL    ║  MULTITHREADED TOOL   ║     VERSION 1.0   ║\n"
         << "  ╠═══════════════╦═══════════════════════╦═══════════════════╣\n"
         << "  ║  " << std::left << std::setw(13) << os
         << "║  " << std::setw(19) << dateBuf
         << "  ║    " << planColor << std::setw(15) << planStr << Color::brightCyan << "║\n"
         << "  ╠═══════════════╩═══════════════════════╩═══════════════════╣\n"
-        << "  ║  TELEGRAM : ECHOVSL                                       ║\n"
+        << "  ║  TELEGRAM : TROJANVSL | ECHOVSL                           ║\n"
         << "  ╚═══════════════════════════════════════════════════════════╝\n"
         << "\n"
         << Color::reset;
