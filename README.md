@@ -1,96 +1,58 @@
-# 📧 ECHO MAIL SENDER (UNDER DEVELOPMEMT)
+# ECHO MAIL — CLI Email Utility
 
-A fast, cross-platform email utility written in C++ for sending bulk emails, sorting lists, extracting addresses, and testing SMTP servers.
+A fast, cross-platform CLI email utility written in C++ for sending bulk emails, sorting lists, extracting addresses, and testing SMTP servers.
 
 ---
 
 ## Features
 
-### ✉️ Email Sending
+### Email Sender
 
-- **Constant mode** — Send the same email to all recipients
-- **Variable mode** — Personalize each email with dynamic content per recipient
+- Constant and variable sending modes
+- Multithreaded for high performance
+- SMTP rotation and auto failover
+- Session resume on interruption
 
-### 🗂️ Sorter
+### Sorter
 
-- **Remove duplicates** — Strip duplicate entries from your list, with optional alphabetical ordering
-- **Sort by domain** — Group emails by domain and output a separate file per domain (e.g. `gmail.com.txt`, `yahoo.com.txt`)
+- Duplicate removal with optional alphabetical ordering
+- Domain-based sorting with summary report
 
-### 🔍 Email Extractor
+### Email Extractor
 
-- Scan and extract email addresses from any file automatically
+- Extract valid email addresses from any file
+- Multithreaded for large files
 
-### 🛰️ SMTP Tester
+### SMTP Tester
 
-- Test SMTP servers for liveness before sending to avoid failed deliveries
+- Batch test SMTP servers for liveness
+- Automatic retry on throttled servers
 
 ---
 
 ## Platform Support
 
-| Platform | Supported |
-| -------- | --------- |
-| Windows  | ✅        |
-| macOS    | ✅        |
-| Linux    | ✅        |
+| Platform | Supported   |
+| -------- | ----------- |
+| macOS    | ✅          |
+| Linux    | ✅          |
+| Windows  | ⚠️ Untested |
 
 ---
 
-## Getting Started
-
-### Prerequisites
-
-- C++17 or later
-- A compatible SMTP server or credentials
-
-### Build
+## Installation
 
 ```bash
-git clone https://github.com/iambyteqing/CLI-Email-Sender.git
-cd CLI-Email-Sender
-mkdir build && cd build
-cmake ..
-make
+curl -fsSL https://raw.githubusercontent.com/iambyteqing/CLI-Email-Sender/main/req.sh | bash
 ```
 
-### Run
-
-```bash
-./emailsender
-```
+> Your system password will be prompted during installation.
 
 ---
 
-## Usage
+## Contact
 
-On launch, you'll be presented with a menu to choose your operation:
-
-```
-1  SEND EMAIL
-2  SORTER
-3  EXTRACT EMAILS
-4  TEST SMTP
-0  EXIT
-```
-
-### Sending Emails
-
-Choose between **constant** (same message to all) or **variable** (personalized per recipient). Provide your recipient list, SMTP credentials, and message content when prompted.
-
-### Sorter
-
-Place your raw email list in `SORTER/raw.txt`. Then choose:
-
-- **Remove duplicates** — outputs a clean deduplicated list to `SORTER/sorted.txt`
-- **Sort by domain** — outputs one `.txt` file per domain inside `SORTER/domains/`
-
-### Email Extractor
-
-Point the extractor at any file and it will parse out all valid email addresses found within it.
-
-### SMTP Tester
-
-Enter your SMTP host and port to check if the server is live and reachable before running a send operation.
+Telegram: [@ECHOVSL](https://t.me/ECHOVSL)
 
 ---
 
