@@ -23,7 +23,7 @@ bool sorter() {
     if (!preparesorterfiles()) return false;
     fs::path raw = fs::path(parent) / "SORTER" / "raw.txt";
     fs::path sort = fs::path(parent) / "SORTER" / "sorted.txt";
-    clearConsole(false);
+    clearConsole(true);
     char ch;
 
     std::cout
@@ -40,7 +40,7 @@ bool sorter() {
         return true;
     }
     if (isFileEmpty(raw)) {
-        clearConsole(false);
+        clearConsole(true);
         std::cerr
             << Color::brightRed
             << "  ╔═══════════════════════════════════════╗\n"
@@ -54,7 +54,7 @@ bool sorter() {
         return sorter();
     }
     int x;
-    clearConsole(false);
+    clearConsole(true);
     std::cout
         << Color::brightCyan
         << "  ╔═══════════════════════════════════════╗\n"
@@ -115,7 +115,7 @@ bool sorter() {
         fs::create_directories(sorterDir);
         size_t domainCount = 0;
         size_t totalLines = 0;
-        clearConsole(false);
+        clearConsole(true);
         std::cout << Color::brightCyan
             << "\n╔═══════════════════════════════════════════════════╗\n"
             << "  ║                   SORTER SUMMARY                  ║\n"
@@ -150,7 +150,7 @@ bool sorter() {
         std::cout << Color::brightCyan << "PRESS ENTER TO CONTINUE...";
         std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
         std::cin.get();
-        clearConsole(false);
+        clearConsole(true);
         return true;
     }
 
@@ -170,7 +170,7 @@ bool extractor() {
     if (!prepareExtractorFiles()) return false;
     fs::path raw = fs::path(parent) / "EXTRACTOR" / "raw.txt";
     fs::path out = fs::path(parent) / "EXTRACTOR" / "extracted.txt";
-    clearConsole(false);
+    clearConsole(true);
     char ch;
     std::cout
         << Color::brightCyan
@@ -186,7 +186,7 @@ bool extractor() {
         return true;
     }
     if (isFileEmpty(raw)) {
-        clearConsole(false);
+        clearConsole(true);
         std::cerr
             << Color::brightRed
             << "  ╔═══════════════════════════════════════╗\n"
@@ -207,7 +207,7 @@ bool extractor() {
     std::string data(fileSize, '\0');
     inputfile.read(&data[0], fileSize);
     inputfile.close();
-    clearConsole(false);
+    clearConsole(true);
     size_t numThreads = 2;
 
     if (fileSize > 2 * 1024 * 1024) {
@@ -231,13 +231,13 @@ bool extractor() {
                 std::cin.ignore(10000, '\n');
                 std::cout << Color::brightRed << "\n[ERR] INVALID INPUT. USE BETWEEN 2 AND " << maxThreads - 2 << " THREADS.\n";
                 delay(2);
-                clearConsole(false);
+                clearConsole(true);
                 numThreads = 0;
             }
         } while (numThreads < 2 || numThreads > maxThreads - 2);
     }
 
-    clearConsole(false);
+    clearConsole(true);
     std::cout
         << Color::brightCyan
         << "  ╔═══════════════════════════════════════╗\n"
@@ -277,7 +277,7 @@ bool extractor() {
         outputfile << email << "\n";
     }
     outputfile.close();
-    clearConsole(false);
+    clearConsole(true);
     std::cout
         << Color::brightCyan
         << "  ╔═══════════════════════════════════════════╗\n"
@@ -289,7 +289,7 @@ bool extractor() {
     std::cout << Color::brightCyan << "PRESS ENTER TO CONTINUE...";
     std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
     std::cin.get();
-    clearConsole(false);
+    clearConsole(true);
     return true;
 }
 bool smtptester() {
@@ -297,7 +297,7 @@ bool smtptester() {
     fs::path raw = fs::path(parent) / "SMTP TESTER" / "raw.txt";
     fs::path live = fs::path(parent) / "SMTP TESTER" / "live.txt";
     fs::path fail = fs::path(parent) / "SMTP TESTER" / "failed.txt";
-    clearConsole(false);
+    clearConsole(true);
     char ch;
     std::cout
         << Color::brightCyan
@@ -314,7 +314,7 @@ bool smtptester() {
     }
 
     if (isFileEmpty(raw)) {
-        clearConsole(false);
+        clearConsole(true);
         std::cerr
             << Color::brightRed
             << "  ╔═══════════════════════════════════════╗\n"
@@ -331,7 +331,7 @@ bool smtptester() {
     totalTested = 0;
     std::ifstream inputFile(raw);
     if (!inputFile) {
-        clearConsole(false);
+        clearConsole(true);
         std::cerr
             << Color::brightRed
             << "  ╔═══════════════════════════════════════╗\n"
@@ -364,7 +364,7 @@ bool smtptester() {
     inputFile.close();
 
     if (smtps.empty()) {
-        clearConsole(false);
+        clearConsole(true);
         std::cout
             << Color::brightRed
             << "  ╔═══════════════════════════════════════╗\n"
@@ -374,7 +374,7 @@ bool smtptester() {
             << "  ╚═══════════════════════════════════════╝\n"
             ;
         delay(2);
-        clearConsole(false);
+        clearConsole(true);
         return false;
     }
     std::string recipient;
@@ -414,7 +414,7 @@ bool smtptester() {
                     << "  ║  USE BETWEEN 2 AND " << maxThreads - 1 << " THREADS\n"
                     << "  ╚═══════════════════════════════════════╝\n";
                 delay(2);
-                clearConsole(false);
+                clearConsole(true);
                 numThreads = 0;
             }
         } while (numThreads < 2 || numThreads > maxThreads - 2);
@@ -434,7 +434,7 @@ bool smtptester() {
         return false;
     }
 
-    clearConsole(false);
+    clearConsole(true);
 
     std::cout
         << Color::brightCyan
@@ -613,6 +613,6 @@ bool smtptester() {
     std::cout << Color::brightCyan << "PRESS ENTER TO CONTINUE...";
     std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
     std::cin.get();
-    clearConsole(false);
+    clearConsole(true);
     return successCount > 0;
 }

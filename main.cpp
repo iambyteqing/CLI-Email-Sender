@@ -21,14 +21,14 @@ int homedisplay() {
     if (std::cin.fail()) {
         std::cin.clear();
         std::cin.ignore(10000, '\n');
-        clearConsole(false);
+        clearConsole(true);
         std::cout << Color::brightRed << "[ERR] INVALID INPUT, ENTER NUMBERS ONLY\n";
         delay(2);
         return homedisplay();
     }
 
     if (x < 0 || x > 4) {
-        clearConsole(false);
+        clearConsole(true);
         std::cout << Color::brightRed << "[ERR] INVALID CHOICE, PLEASE CHOOSE BETWEEN THE OPTIONS\n";
         delay(2);
         return homedisplay();
@@ -37,7 +37,7 @@ int homedisplay() {
 }
 
 void programheader(const std::string& header) {
-    clearConsole(false);
+    clearConsole(true);
     std::string title = header == "SORTER" ? "ECHO MAIL SORTER" : "ECHO " + header;
     const std::string contact = " | TELEGRAM: ECHOVSL";
     const std::string content = "  " + title + contact;
@@ -72,7 +72,7 @@ bool getRootReady() {
         << "  CHOOSE ROOT DIRECTORY: ";
     std::cin >> x;
     if (x == 0) {
-        clearConsole(false);
+        clearConsole(true);
         std::cout
             << Color::brightCyan
             << "  ╔═══════════════════════════════════════╗\n"
@@ -89,6 +89,7 @@ bool getRootReady() {
     projectDirectory dir;
 
     auto getProjectName = [&](const std::string& rootName) -> bool {
+        clearConsole(true);
         std::cout
             << Color::brightCyan
             << "  ╔═══════════════════════════════════════╗\n"
@@ -101,7 +102,7 @@ bool getRootReady() {
         std::cin >> dir.directory;
 
         if (dir.directory.empty() || hasSpecialChar(dir.directory)) {
-            clearConsole(false);
+            clearConsole(true);
             std::cout
                 << Color::brightRed
                 << "  ╔═══════════════════════════════════════╗\n"
@@ -128,12 +129,12 @@ bool getRootReady() {
             std::cout << Color::brightCyan << "PRESS ENTER TO CONTINUE..." << Color::reset;
             std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
             std::cin.get();
-            clearConsole(false);
+            clearConsole(true);
             rootIsset = true;
             return true;
         }
 
-        clearConsole(false);
+        clearConsole(true);
         std::cout
             << Color::brightRed
             << "  ╔═══════════════════════════════════════╗\n"
@@ -183,14 +184,14 @@ void handleSender() {
             << "  ╚═══════════════════════════════════════╝\n"
             << Color::reset;
         delay(2);
-        clearConsole(false);
+        clearConsole(true);
         return handleSender();
     }
 
     if (i == 0) return;
 
     if (i == 1) {
-        clearConsole(false);
+        clearConsole(true);
         std::cout
             << Color::brightYellow
             << "  ╔═══════════════════════════════════════╗\n"
@@ -206,7 +207,7 @@ void handleSender() {
 
     if (i == 2) {
         int j;
-        clearConsole(false);
+        clearConsole(true);
         std::cout
             << Color::brightCyan
             << "  ╔═══════════════════════════════════════╗\n"
@@ -233,7 +234,7 @@ void handleSender() {
                 << "  ╚═══════════════════════════════════════╝\n"
                 << Color::reset;
             delay(2);
-            clearConsole(false);
+            clearConsole(true);
             return handleSender();
         }
 
@@ -263,7 +264,7 @@ void handleSender() {
         }
 
         if (j == 2) {
-            clearConsole(false);
+            clearConsole(true);
             char c;
             std::cout
                 << Color::brightCyan
@@ -315,7 +316,7 @@ int main() {
 
         switch (choice) {
         case 0:
-            clearConsole(false);
+            clearConsole(true);
             std::cout
                 << Color::brightCyan
                 << "  ╔═══════════════════════════════════════╗\n"
@@ -330,7 +331,7 @@ int main() {
 
         case 1:
             programheader("EMAIL EXTRACTOR");
-            clearConsole(false);
+            clearConsole(true);
             if (extractor()) {
                 std::cout
                     << Color::brightCyan
@@ -355,7 +356,7 @@ int main() {
 
         case 2:
             programheader("SORTER");
-            clearConsole(false);
+            clearConsole(true);
             if (sorter()) {
                 std::cout
                     << Color::brightCyan
@@ -385,7 +386,7 @@ int main() {
 
         case 4:
             programheader("SMTP TESTER");
-            clearConsole(false);
+            clearConsole(true);
             if (smtptester()) {
                 std::cout
                     << Color::brightCyan
@@ -425,7 +426,7 @@ int main() {
         std::cout << Color::brightCyan << "\n[OPT] DO YOU WANT TO RETURN HOME? (Y/N): ";
         std::cin >> ch;
         if (ch != 'y' && ch != 'Y') {
-            clearConsole(false);
+            clearConsole(true);
             std::cout
                 << Color::brightCyan
                 << "  ╔═══════════════════════════════════════╗\n"

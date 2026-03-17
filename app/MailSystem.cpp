@@ -10,7 +10,7 @@
 
 bool sender(const std::string& type) {
     if (!prepareEmailSenderFiles(type)) return false;
-    clearConsole(false);
+    clearConsole(true);
     char c;
     std::cout
         << Color::brightYellow
@@ -36,7 +36,7 @@ bool sender(const std::string& type) {
 
     if (isFileEmpty(leads) || isFileEmpty(letter) ||
         isFileEmpty(sendernames) || isFileEmpty(subjects) || isFileEmpty(smtpfile)) {
-        clearConsole(false);
+        clearConsole(true);
         std::cerr
             << Color::brightRed
             << "  ╔═══════════════════════════════════════╗\n"
@@ -89,7 +89,7 @@ bool sender(const std::string& type) {
     if (!fillContainer(senderNameList, sendernames) ||
         !fillContainer(subjectList, subjects) ||
         !fillContainer(leadList, leads)) {
-        clearConsole(false);
+        clearConsole(true);
         std::cout
             << Color::brightRed
             << "  ╔═══════════════════════════════════════╗\n"
@@ -129,7 +129,7 @@ bool sender(const std::string& type) {
             }
         }
     }
-    clearConsole(false);
+    clearConsole(true);
     if (smtpList.empty()) {
         std::cout
             << Color::brightRed
@@ -153,11 +153,10 @@ bool sender(const std::string& type) {
         << "  ║  SENDERNAME(S) : " << senderNameList.size() << "\n"
         << "  ╚═══════════════════════════════════════╝\n"
         ;
-    delay(3);
+    delay(1);
     size_t maxThreads = std::thread::hardware_concurrency();
     if (maxThreads == 0) maxThreads = 2;
     size_t numThreads = 2;
-
     do {
         std::cout
             << Color::brightCyan
@@ -172,7 +171,7 @@ bool sender(const std::string& type) {
         if (std::cin.fail() || numThreads < 2 || numThreads > maxThreads) {
             std::cin.clear();
             std::cin.ignore(10000, '\n');
-            clearConsole(false);
+            clearConsole(true);
             std::cout
                 << Color::brightRed
                 << "  ╔═══════════════════════════════════════╗\n"
@@ -183,13 +182,13 @@ bool sender(const std::string& type) {
                 << Color::reset;
             ;
             delay(2);
-            clearConsole(false);
+            clearConsole(true);
             numThreads = 0;
         }
     } while (numThreads < 2 || numThreads > maxThreads);
 
     if (numThreads == maxThreads) {
-        clearConsole(false);
+        clearConsole(true);
         char c;
         std::cout
             << Color::brightYellow
@@ -204,53 +203,67 @@ bool sender(const std::string& type) {
         std::cout << "[OPT] DO YOU WANNA CONTINUE? (Y/N): ";
         std::cin >> c;
         if (c != 'y' && c != 'Y') return sender(type);
-        clearConsole(false);
+        clearConsole(true);
     }
 
     size_t rotateEvery = 0;
     if (smtpList.size() > 1) {
-        do {
-            std::cout
-                << Color::brightCyan
-                << "  ╔═══════════════════════════════════════╗\n"
-                << "  ║         SMTP ROTATION AVAILABLE       ║\n"
-                << "  ╠═══════════════════════════════════════╣\n"
-                << "  ║  TOTAL OF " << smtpList.size() << " SMTPS FOUND\n"
-                << "  ╚═══════════════════════════════════════╝\n"
-                << "\n"
-                << "  ROTATE SMTP EVERY HOW MANY SENDS: " << Color::reset;
-            std::cin >> rotateEvery;
-            if (std::cin.fail() || rotateEvery < 1) {
-                std::cin.clear();
-                std::cin.ignore(10000, '\n');
-                clearConsole(false);
+        char c;
+        std::cout
+            << Color::brightCyan
+            << "  ╔═══════════════════════════════════════╗\n"
+            << "  ║         SMTP ROTATION AVAILABLE       ║\n"
+            << "  ╠═══════════════════════════════════════╣\n"
+            << "  ║ " << smtpList.size() << " SMTP(S) DETECTED\n"
+            << "  ╚═══════════════════════════════════════╝\n"
+            << "\n"
+            << "  DO YOU WANT TO USE SMTP ROTATION? (Y/N): " << Color::reset;
+        std::cin >> c;
+        if (c == 'y' || c == 'Y') {
+            clearConsole(true);
+            do {
                 std::cout
-                    << Color::brightRed
+                    << Color::brightCyan
                     << "  ╔═══════════════════════════════════════╗\n"
-                    << "  ║            ✘  INVALID INPUT           ║\n"
+                    << "  ║         SMTP ROTATION AVAILABLE       ║\n"
                     << "  ╠═══════════════════════════════════════╣\n"
-                    << "  ║ YOU MUST ENTER A ROTATION RULE VALUE  ║\n"
-                    << "  ║       THAT IS GREATER THAN 0          ║\n"
+                    << "  ║  TOTAL OF " << smtpList.size() << " SMTPS FOUND\n"
                     << "  ╚═══════════════════════════════════════╝\n"
-                    << Color::reset;
-                delay(1);
-                clearConsole(false);
-                rotateEvery = 0;
-            }
-        } while (rotateEvery < 1);
+                    << "\n"
+                    << "  ROTATE SMTP EVERY HOW MANY SENDS: " << Color::reset;
+                std::cin >> rotateEvery;
+                if (std::cin.fail() || rotateEvery < 1) {
+                    std::cin.clear();
+                    std::cin.ignore(10000, '\n');
+                    clearConsole(true);
+                    std::cout
+                        << Color::brightRed
+                        << "  ╔═══════════════════════════════════════╗\n"
+                        << "  ║            ✘  INVALID INPUT           ║\n"
+                        << "  ╠═══════════════════════════════════════╣\n"
+                        << "  ║ YOU MUST ENTER A ROTATION RULE VALUE  ║\n"
+                        << "  ║       THAT IS GREATER THAN 0          ║\n"
+                        << "  ╚═══════════════════════════════════════╝\n"
+                        << Color::reset;
+                    delay(1);
+                    clearConsole(true);
+                    rotateEvery = 0;
+                }
+            } while (rotateEvery < 1);
+        }
     }
 
-    clearConsole(false);
+    clearConsole(true);
     std::cout
         << Color::brightCyan
         << "  ╔═════════════════════════════════════════════╗\n"
         << "  ║         EMAIL SESSION CONFIGURATION         ║\n"
         << "  ╠═════════════════════════════════════════════╣\n"
-        << "  ║  LEAD(S) IN FILE     : " << leadList.size() << "\n"
-        << "  ║  SMTP(S) IN FILE   : " << smtpList.size() << "\n"
-        << "  ║  SESSION SEND TYPE : " << type << "\n"
-        << "  ║  LETTER FORMAT TYPE : " << (letterIsHTML ? "HTML" : "PLAIN TEXT") << "\n"
-        << "  ║  TOTAL THREADS IN USE  : " << numThreads << "\n"
+        << "  ║  LEAD(S): " << leadList.size() << "\n"
+        << "  ║  SMTP(S): " << smtpList.size() << "\n"
+        << "  ║  LETTER TYPE: " << (letterIsHTML ? "HTML" : "PLAIN TEXT") << "\n"
+        << "  ║  SESSION TYPE: " << type << "\n"
+        << "  ║  THREADS IN USE  : " << numThreads << "\n"
         << "  ║  ROTATE SMTP AFTER EVERY : " << rotateEvery << " SENDS\n"
         << "  ╚═════════════════════════════════════════════╝\n\n";
 
@@ -266,7 +279,12 @@ bool sender(const std::string& type) {
     std::cout << Color::brightCyan << "PRESS ENTER TO CONTINUE..." << Color::reset;
     std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
     std::cin.get();
-    delay(1);
+    clearConsole(true);
+    std::cout
+        << Color::brightCyan
+        << "  ╔═════════════════════════════════════════════╗\n"
+        << "  ║    EMAIL OUTBOUND SESSION IN PROGRESS...    ║\n"
+        << "  ╚═════════════════════════════════════════════╝\n";
 
     std::atomic<bool>   stopRequested(false);
     std::atomic<int>    sentCount(0);
@@ -331,6 +349,19 @@ bool sender(const std::string& type) {
             if (stopRequested) {
                 std::lock_guard<std::mutex> lock(leadMutex);
                 remainingLeads.push_back(lead);
+                clearConsole(true);
+                std::cout
+                    << Color::brightYellow
+                    << "  ╔═══════════════════════════════════════╗\n"
+                    << "  ║      ⚠  STOP SIGNAL DETECTED          ║\n"
+                    << "  ╠═══════════════════════════════════════╣\n"
+                    << "  ║  OUTBOUND SESSION HAS BEEN STOPPED    ║\n"
+                    << "  ║  PRESS ENTER TO END SESSION.          ║\n"
+                    << "  ╚═══════════════════════════════════════╝\n"
+                    << Color::reset;
+                std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+                std::cin.get();
+                clearConsole(true);
                 break;
             }
 
@@ -568,7 +599,7 @@ bool sender(const std::string& type) {
             threads.emplace_back(sendWorker, std::move(chunk));
         }
         for (auto& t : threads) t.join();
-    };
+        };
 
     runThreaded(leadList);
 
@@ -578,7 +609,7 @@ bool sender(const std::string& type) {
     sentFile.close();
     failFile.close();
     deadFile.close();
-
+    clearConsole(true);
     if (!remainingLeads.empty()) {
         std::cout
             << Color::brightCyan
@@ -595,19 +626,19 @@ bool sender(const std::string& type) {
     }
     std::cout
         << Color::brightCyan
-        << "  ╔═══════════════════════════════════════╗\n"
-        << "  ║         MAIL SESSION OVERVIEW         ║\n"
-        << "  ╠═══════════════════════════════════════╣\n"
+        << "  ╔════════════════════════════════════════════════════╗\n"
+        << "  ║           MAIL OUTBOUND SESSION OVERVIEW           ║\n"
+        << "  ╠════════════════════════════════════════════════════╣\n"
         << "  ║  SENT         : " << sentCount << "\n"
         << "  ║  FAILED       : " << failedCount << "\n"
         << "  ║  DEAD SMTPS   : " << deadSmtpCount << "\n"
         << "  ║  ACTIVE SMTPS : " << smtpList.size() << "\n"
-        << "  ╚═══════════════════════════════════════╝\n"
+        << "  ╚════════════════════════════════════════════════════╝\n"
         << Color::reset;
     std::cout << Color::brightCyan << "PRESS ENTER TO CONTINUE..." << Color::reset;
     std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
     std::cin.get();
-    clearConsole(false);
+    clearConsole(true);
     return sentCount > 0;
 }
 

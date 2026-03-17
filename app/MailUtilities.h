@@ -137,9 +137,9 @@ inline std::string getTimestamp() {
 
 inline void printSentResult(int count, const std::string& lead, const std::string& senderName, const std::string& subject, const std::string& smtpUser) {
     std::cout
-        << Color::brightCyan
+        << Color::brightGreen
         << "  ╔════════════════════════════════════════════════════════════╗\n"
-        << "  ║                      ✔  SEND CONFIRMED                     ║\n"
+        << "  ║               ✔  EMAIL OUTBOUND CONFIRMED                  ║\n"
         << "  ╠════════════════════════════════════════════════════════════╣\n"
         << "  ║  TO      : " << lead << "\n"
         << "  ║  FROM    : " << senderName << "\n"
@@ -154,7 +154,7 @@ inline void printFailedResult(int count, const std::string& lead, const std::str
     std::cout
         << Color::brightRed
         << "  ╔════════════════════════════════════════════════════════════╗\n"
-        << "  ║                      ✘  SEND FAILED                        ║\n"
+        << "  ║                 ✘  EMAIL OUTBOUND FAILED                   ║\n"
         << "  ╠════════════════════════════════════════════════════════════╣\n"
         << "  ║  TO      : " << lead << "\n"
         << "  ║  FROM    : " << senderName << "\n"

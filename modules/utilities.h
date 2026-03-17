@@ -74,12 +74,16 @@ inline bool hasSpecialChar(const std::string& input) {
 }
 
 inline void clearConsole(const bool isEx = false) {
+
+
 #ifdef _WIN32
     system("cls");
 #else
     system("clear");
     printf("\033[H");  // move cursor to top left after clear
 #endif
+
+    if (isEx) return;
 
     std::time_t now = std::time(nullptr);
     std::tm* tm = std::localtime(&now);
@@ -115,14 +119,7 @@ inline void clearConsole(const bool isEx = false) {
         << "\n"
         << Color::reset;
 
-    if (isEx) {
-#ifdef _WIN32
-        system("cls");
-#else
-        system("clear");
-        printf("\033[H");  // move cursor to top left after clear
-#endif
-    }
+
 }
 
 inline void delay(int seconds) {
