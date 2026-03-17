@@ -147,10 +147,10 @@ bool sender(const std::string& type) {
         << "  ╔═══════════════════════════════════════╗\n"
         << "  ║           SESSION FILES LOADED        ║\n"
         << "  ╠═══════════════════════════════════════╣\n"
-        << "  ║  LEAD(S)       : " << leadList.size() << "\n"
-        << "  ║  SMTP(S)       : " << smtpList.size() << "\n"
-        << "  ║  SUBJECT(S)    : " << subjectList.size() << "\n"
-        << "  ║  SENDERNAME(S) : " << senderNameList.size() << "\n"
+        << "  ║ LEAD(S)       : " << leadList.size() << "\n"
+        << "  ║ SMTP(S)       : " << smtpList.size() << "\n"
+        << "  ║ SUBJECT(S)    : " << subjectList.size() << "\n"
+        << "  ║ SENDERNAME(S) : " << senderNameList.size() << "\n"
         << "  ╚═══════════════════════════════════════╝\n"
         ;
     delay(1);
@@ -259,12 +259,12 @@ bool sender(const std::string& type) {
         << "  ╔═════════════════════════════════════════════╗\n"
         << "  ║         EMAIL SESSION CONFIGURATION         ║\n"
         << "  ╠═════════════════════════════════════════════╣\n"
-        << "  ║  LEAD(S): " << leadList.size() << "\n"
-        << "  ║  SMTP(S): " << smtpList.size() << "\n"
-        << "  ║  LETTER TYPE: " << (letterIsHTML ? "HTML" : "PLAIN TEXT") << "\n"
-        << "  ║  SESSION TYPE: " << type << "\n"
-        << "  ║  THREADS IN USE  : " << numThreads << "\n"
-        << "  ║  ROTATE SMTP AFTER EVERY : " << rotateEvery << " SENDS\n"
+        << "  ║ LEAD(S): " << leadList.size() << "\n"
+        << "  ║ SMTP(S): " << smtpList.size() << "\n"
+        << "  ║ LETTER TYPE: " << (letterIsHTML ? "HTML" : "PLAIN TEXT") << "\n"
+        << "  ║ SESSION TYPE: " << type << "\n"
+        << "  ║ THREADS IN USE  : " << numThreads << "\n"
+        << "  ║ ROTATE SMTP AFTER EVERY : " << rotateEvery << " SENDS\n"
         << "  ╚═════════════════════════════════════════════╝\n\n";
 
     if (smtpList.size() > 1)
@@ -352,13 +352,12 @@ bool sender(const std::string& type) {
                 clearConsole(true);
                 std::cout
                     << Color::brightYellow
-                    << "  ╔═══════════════════════════════════════╗\n"
-                    << "  ║      ⚠  STOP SIGNAL DETECTED          ║\n"
-                    << "  ╠═══════════════════════════════════════╣\n"
-                    << "  ║  OUTBOUND SESSION HAS BEEN STOPPED    ║\n"
-                    << "  ╚═══════════════════════════════════════╝\n"
+                    << "  ╔════════════════════════════════════════════════╗\n"
+                    << "  ║           ⚠  STOP SIGNAL DETECTED              ║\n"
+                    << "  ╠════════════════════════════════════════════════╣\n"
+                    << "  ║       OUTBOUND SESSION HAS BEEN STOPPED        ║\n"
+                    << "  ╚════════════════════════════════════════════════╝\n"
                     << Color::reset;
-                clearConsole(true);
                 break;
             }
 
@@ -484,11 +483,11 @@ bool sender(const std::string& type) {
                         << "  ╔═══════════════════════════════════════════════════╗\n"
                         << "  ║            ✘ THIS SMTP IS DEAD AND BENCHED        ║\n"
                         << "  ╠═══════════════════════════════════════════════════╣\n"
-                        << "  ║  HOST : " << cred.host << "\n"
-                        << "  ║  PORT : " << cred.port << "\n"
-                        << "  ║  USER : " << cred.username << "\n"
-                        << "  ║  PASS : " << cred.password << "\n"
-                        << "  ║  TIME : " << getTimestamp() << "\n"
+                        << "  ║ HOST : " << cred.host << "\n"
+                        << "  ║ PORT : " << cred.port << "\n"
+                        << "  ║ USER : " << cred.username << "\n"
+                        << "  ║ PASS : " << cred.password << "\n"
+                        << "  ║ TIME : " << getTimestamp() << "\n"
                         << "  ╚═══════════════════════════════════════════════════╝\n"
                         << Color::reset;
                     delay(2);
@@ -606,17 +605,16 @@ bool sender(const std::string& type) {
     sentFile.close();
     failFile.close();
     deadFile.close();
-    clearConsole(true);
     if (!remainingLeads.empty()) {
         std::cout
             << Color::brightCyan
             << "  ╔═════════════════════════════════════════════════════╗\n"
             << "  ║            REMAINING LEADS NOTIFICATION             ║\n"
             << "  ╠═════════════════════════════════════════════════════╣\n"
-            << "  ║  WRITING " << remainingLeads.size() << " LEADS BACK TO LEADS FILE\n"
+            << "  ║ WRITING " << remainingLeads.size() << " LEADS BACK TO LEADS FILE\n"
             << "  ╚═════════════════════════════════════════════════════╝\n"
             << Color::reset;
-        extractContainer(remainingLeads, leads);
+        // extractContainer(remainingLeads, leads);
     }
     else {
         std::ofstream clearLeads(leads, std::ios::trunc);
@@ -626,16 +624,15 @@ bool sender(const std::string& type) {
         << "  ╔════════════════════════════════════════════════════╗\n"
         << "  ║           MAIL OUTBOUND SESSION OVERVIEW           ║\n"
         << "  ╠════════════════════════════════════════════════════╣\n"
-        << "  ║  SENT         : " << sentCount << "\n"
-        << "  ║  FAILED       : " << failedCount << "\n"
-        << "  ║  DEAD SMTPS   : " << deadSmtpCount << "\n"
-        << "  ║  ACTIVE SMTPS : " << smtpList.size() << "\n"
+        << "  ║ SENT         : " << sentCount << "\n"
+        << "  ║ FAILED       : " << failedCount << "\n"
+        << "  ║ DEAD SMTPS   : " << deadSmtpCount << "\n"
+        << "  ║ ACTIVE SMTPS : " << smtpList.size() << "\n"
         << "  ╚════════════════════════════════════════════════════╝\n"
         << Color::reset;
     std::cout << Color::brightCyan << "PRESS ENTER TO CONTINUE..." << Color::reset;
     std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
     std::cin.get();
-    clearConsole(true);
     return sentCount > 0;
 }
 
