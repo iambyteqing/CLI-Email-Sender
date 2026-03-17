@@ -356,11 +356,8 @@ bool sender(const std::string& type) {
                     << "  ║      ⚠  STOP SIGNAL DETECTED          ║\n"
                     << "  ╠═══════════════════════════════════════╣\n"
                     << "  ║  OUTBOUND SESSION HAS BEEN STOPPED    ║\n"
-                    << "  ║  PRESS ENTER TO END SESSION.          ║\n"
                     << "  ╚═══════════════════════════════════════╝\n"
                     << Color::reset;
-                std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-                std::cin.get();
                 clearConsole(true);
                 break;
             }
@@ -387,7 +384,7 @@ bool sender(const std::string& type) {
                     std::lock_guard<std::mutex> leadLock(leadMutex);
                     remainingLeads.push_back(lead);
                 }
-                continue;
+                break;
             }
 
             std::string subject, senderName;
@@ -503,7 +500,7 @@ bool sender(const std::string& type) {
                         std::cout
                             << Color::brightRed << "\n\n"
                             << "  ╔═══════════════════════════════════════════════╗\n"
-                            << "  ║             ✘  ALL SMTPS ARE DEAD             ║\n"
+                            << "  ║            ✘  ALL SMTPS ARE DEAD              ║\n"
                             << "  ╠═══════════════════════════════════════════════╣\n"
                             << "  ║      ALL SMTPS EXHAUSTED, STOPPING SENDER     ║\n"
                             << "  ╚═══════════════════════════════════════════════╝\n"
