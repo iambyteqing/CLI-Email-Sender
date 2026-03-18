@@ -17,7 +17,7 @@ bool sender(const std::string& type) {
         << "  ╔═══════════════════════════════════════╗\n"
         << "  ║      ⚠  SESSION FILES CHECK           ║\n"
         << "  ╠═══════════════════════════════════════╣\n"
-        << "  ║  CONFIRM " << type << " FILES ARE NOT EMPTY\n"
+        << "  ║ CONFIRM " << type << " FILES ARE NOT EMPTY\n"
         << "  ╚═══════════════════════════════════════╝\n"
         << "\n"
         << "  DO YOU WANT TO CONTINUE? (Y/N): " << Color::reset;
@@ -42,8 +42,8 @@ bool sender(const std::string& type) {
             << "  ╔═══════════════════════════════════════╗\n"
             << "  ║      ✘  SESSION FILES EMPTY           ║\n"
             << "  ╠═══════════════════════════════════════╣\n"
-            << "  ║  TYPE : " << type << "                \n"
-            << "  ║  CHECK YOUR FILES AND TRY AGAIN       ║\n"
+            << "  ║ TYPE : " << type << "                \n"
+            << "  ║ CHECK YOUR FILES AND TRY AGAIN       ║\n"
             << "  ╚═══════════════════════════════════════╝\n"
             << Color::reset;
         delay(3);
