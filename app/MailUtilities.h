@@ -95,7 +95,7 @@ inline bool prepareEmailSenderFiles(const std::string& type) {
         std::cerr << Color::brightRed << "[ERR] " << type << " EMAIL SENDER FOLDER FAILED TO INITIALIZE\n";
         return false;
     }
-    if (!makedirectory(mainFolder, "JUNK") || !makedirectory(mainFolder, "ACTIVE")) {
+    if (!makedirectory(mainFolder, "JUNK") || !makedirectory(mainFolder, "ACTIVE") || !makedirectory(mainFolder / "ACTIVE", "ATTACHMENTS")) {
         std::cerr << Color::brightRed << "[ERR] " << type << " EMAIL SENDER SUBFOLDERS FAILED TO INITIALIZE\n";
         return false;
     }

@@ -68,12 +68,45 @@ inline bool isFileEmpty(const fs::path& file) {
     return ec || size == 0;
 }
 
+inline bool isFolderEmpty(const fs::path& path) {
+    if (!fs::exists(path) || !fs::is_directory(path)) return true;
+    return fs::directory_iterator(path) == fs::end(fs::directory_iterator(path));
+}
+
+inline void listFolderFiles(const fs::path& path) {
+    if (!fs::exists(path) || !fs::is_directory(path)) {
+        std::cout
+            << Color::brightRed
+            << "  ╔═══════════════════════════════════════╗\n"
+            << "  ║      ✘  DIRECTORY ERROR               ║\n"
+            << "  ╠═══════════════════════════════════════╣\n"
+            << "  ║  CHECK PERMISSIONS AND TRY AGAIN      ║\n"
+            << "  ╚═══════════════════════════════════════╝\n"
+            << Color::reset;
+        delay(1);
+        return;
+    }
+
+    std::cout
+        << Color::brightCyan
+        << "  ╔═══════════════════════════════════════╗\n"
+        << "  ║         DIRECTORY CONTENTS            ║\n"
+        << "  ╠═══════════════════════════════════════╣\n";
+
+    int count = 0;
+    for (const auto& entry : fs::directory_iterator(path)) {
+        ++count;
+        std::cout << "  ║ [ " << std::left << std::setw(2) << count << " ] " << entry.path().filename().string() << "\n" << "  ╚═══════════════════════════════════════╝\n" << Color::reset;
+    }
+
+}
+
 inline bool hasSpecialChar(const std::string& input) {
     std::regex pattern("[^a-zA-Z0-9]");
     return std::regex_search(input, pattern);
 }
 
-inline void clearConsole(const bool isEx = false) {
+inline void clearConsole(const bool isEx = true) {
 
 
 #ifdef _WIN32

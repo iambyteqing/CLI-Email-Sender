@@ -32,7 +32,10 @@ bool sender(const std::string& type) {
         smtpfile = fs::path(parent) / "EMAIL SENDER" / type / "ACTIVE" / "smtps.txt",
         sentleads = fs::path(parent) / "EMAIL SENDER" / type / "ACTIVE" / "sentleads.txt",
         failedleads = fs::path(parent) / "EMAIL SENDER" / type / "JUNK" / "failedleads.txt",
-        failedsmtp = fs::path(parent) / "EMAIL SENDER" / type / "JUNK" / "failedsmtp.txt";
+        failedsmtp = fs::path(parent) / "EMAIL SENDER" / type / "JUNK" / "failedsmtp.txt",
+        attachments = fs::path(parent) / "EMAIL SENDER" / type / "ACTIVE" / "ATTACHMENTS";
+
+
 
     if (isFileEmpty(leads) || isFileEmpty(letter) ||
         isFileEmpty(sendernames) || isFileEmpty(subjects) || isFileEmpty(smtpfile)) {
@@ -51,6 +54,22 @@ bool sender(const std::string& type) {
     }
 
     bool letterIsHTML = isHTML(letter);
+    bool usingSMTP = false;
+    if (!isFolderEmpty(attachments)) {
+        std::cout
+            << Color::brightYellow
+            << "  ╔═══════════════════════════════════════╗\n"
+            << "  ║ FILE(S) DETECTED IN ATTACHMENT FOLDER ║\n"
+            << "  ╚═══════════════════════════════════════╝\n"
+            << "   USING ATTACHMENT(S) (Y/N)  " << Color::reset;
+        std::cin >> c;
+        if (c == 'y' && c == 'Y') {
+            usingSMTP = true;
+        }
+        clearConsole();
+        listFolderFiles(attachments);
+        
+    }
 
     std::ifstream letterFile(letter);
     if (!letterFile) {
