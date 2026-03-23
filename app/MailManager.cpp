@@ -73,8 +73,9 @@ bool sorter() {
     if (x == 1) {
         char c;
         std::variant<std::set<std::string>, std::unordered_set<std::string>> container;
-        std::cout << Color::brightCyan << "[OPT] DO YOU WANT DATA SORTED ALPHABETICAL ORDER? (Y/N)\n ";
+        std::cout << Color::brightCyan << "  [OPT] DO YOU WANT DATA SORTED ALPHABETICAL ORDER? (Y/N)\n ";
         std::cin >> c;
+        clearConsole();
         if (c == 'y' || c == 'Y') {
             container = std::set<std::string>{};
         }
@@ -89,9 +90,17 @@ bool sorter() {
     }
 
     if (x == 2) {
+        clearConsole();
         std::ifstream inFile(raw);
         if (!inFile.is_open()) {
-            std::cerr << Color::brightRed << "[ERR] SORTER FAILED TO ACCESS RAW DATA FILE\n";
+            std::cerr
+                << Color::brightRed
+                << "  ╔═══════════════════════════════════════╗\n"
+                << "  ║      ✘  SORTER ERROR                  ║\n"
+                << "  ╠═══════════════════════════════════════╣\n"
+                << "  ║  FAILED TO ACCESS RAW DATA FILE       ║\n"
+                << "  ╚═══════════════════════════════════════╝\n"
+                << Color::reset;
             return false;
         }
         std::unordered_map<std::string, std::vector<std::string>> domainMap;

@@ -7,9 +7,9 @@ int homedisplay() {
     std::cout
         << Color::brightCyan
         << "  ╔═══════════════════════════════════════╗\n"
-        << "  ║  [1]  EMAIL EXTRACTOR                 ║\n"
-        << "  ║  [2]  EMAIL SORTER                    ║\n"
-        << "  ║  [3]  EMAIL SENDER                    ║\n"
+        << "  ║  [1]  EMAIL SENDER                    ║\n"
+        << "  ║  [2]  LEAD EXTRACTOR                  ║\n"
+        << "  ║  [3]  LEAD SORTER                     ║\n"
         << "  ║  [4]  SMTP TESTER                     ║\n"
         << "  ╠═══════════════════════════════════════╣\n"
         << "  ║  [0]  EXIT                            ║\n"
@@ -330,6 +330,12 @@ int main() {
             return 0;
 
         case 1:
+
+            programheader("EMAIL SENDER");
+            handleSender();
+            break;
+
+        case 2:
             programheader("EMAIL EXTRACTOR");
             clearConsole(true);
             if (extractor()) {
@@ -352,9 +358,11 @@ int main() {
                     << "  ╚═══════════════════════════════════════╝\n"
                     << Color::reset;
             }
+
             break;
 
-        case 2:
+        case 3:
+
             programheader("SORTER");
             clearConsole(true);
             if (sorter()) {
@@ -377,11 +385,6 @@ int main() {
                     << "  ╚═══════════════════════════════════════╝\n"
                     << Color::reset;
             }
-            break;
-
-        case 3:
-            programheader("EMAIL SENDER");
-            handleSender();
             break;
 
         case 4:
