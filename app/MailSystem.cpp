@@ -33,7 +33,8 @@ bool sender(const std::string& type) {
         sentleads = fs::path(parent) / "EMAIL SENDER" / type / "ACTIVE" / "sentleads.txt",
         failedleads = fs::path(parent) / "EMAIL SENDER" / type / "JUNK" / "failedleads.txt",
         failedsmtp = fs::path(parent) / "EMAIL SENDER" / type / "JUNK" / "failedsmtp.txt",
-        attachments = fs::path(parent) / "EMAIL SENDER" / type / "ACTIVE" / "ATTACHMENTS";
+        attachments = fs::path(parent) / "EMAIL SENDER" / type / "ACTIVE" / "ATTACHMENTS",
+        attachmentfile = "";
 
 
 
@@ -54,22 +55,7 @@ bool sender(const std::string& type) {
     }
 
     bool letterIsHTML = isHTML(letter);
-    bool usingSMTP = false;
-    if (!isFolderEmpty(attachments)) {
-        std::cout
-            << Color::brightYellow
-            << "  ╔═══════════════════════════════════════╗\n"
-            << "  ║ FILE(S) DETECTED IN ATTACHMENT FOLDER ║\n"
-            << "  ╚═══════════════════════════════════════╝\n"
-            << "   USING ATTACHMENT(S) (Y/N)  " << Color::reset;
-        std::cin >> c;
-        if (c == 'y' && c == 'Y') {
-            usingSMTP = true;
-        }
-        clearConsole();
-        listFolderFiles(attachments);
-        
-    }
+
 
     std::ifstream letterFile(letter);
     if (!letterFile) {
@@ -101,6 +87,51 @@ bool sender(const std::string& type) {
             delay(3);
             return sender(type);
         }
+    }
+
+    bool usingAttachment = false;
+    if (DetectedFile(attachments)) {
+        clearConsole();
+
+        std::cout
+            << Color::brightCyan
+            << "  ╔═══════════════════════════════════════╗\n"
+            << "  ║  FILE DETECTED IN ATTACHMENT FOLDER   ║\n"
+            << "  ╚═══════════════════════════════════════╝\n"
+            << "   USING ATTACHMENT (Y/N)  ";
+        std::cin >> c;
+        if (c == 'y' || c == 'Y') {
+            usingAttachment = true;
+            clearConsole();
+
+            int choice;
+            std::vector<fs::path> files;
+            if (!fillContainerForMedia(files, attachments)) sender(type);
+            listFolderFiles(attachments);
+            std::cout << Color::brightCyan << "  [OPT] CHOOSE ATTACHMENT FILE: ";
+            std::cin >> choice;
+
+            if (choice < 1 || choice > files.size()) {
+                do {
+                    std::cout
+                        << Color::brightRed
+                        << "  ╔════════════════════════════════════════════╗\n"
+                        << "  ║  YOU HAVE MADE AN INVALID OR WRONG CHOICE  ║\n"
+                        << "  ╚════════════════════════════════════════════╝\n"
+                        << Color::reset;
+                    delay(1);
+                    clearConsole();
+                    listFolderFiles(attachments);
+                    std::cout << Color::brightCyan << "  [OPT] CHOOSE ATTACHMENT FILE: ";
+                    std::cin >> choice;
+                } while (choice < 1 || choice > files.size());
+            }
+
+            attachmentfile = files[choice - 1];
+            delay(1);
+            clearConsole();
+        }
+
     }
 
     std::vector<std::string> senderNameList, subjectList, leadList;
@@ -359,7 +390,7 @@ bool sender(const std::string& type) {
             }
 #endif
             std::this_thread::sleep_for(std::chrono::milliseconds(100));
-        }
+            }
         });
 
     auto sendWorker = [&](std::vector<std::string> chunk) {
@@ -429,8 +460,25 @@ bool sender(const std::string& type) {
                 message.setSender(senderName + " <" + cred.username + ">");
                 message.addRecipient(Poco::Net::MailRecipient(Poco::Net::MailRecipient::PRIMARY_RECIPIENT, lead));
                 message.setSubject(subject);
-                if (letterIsHTML) message.setContentType("text/html; charset=UTF-8");
-                message.setContent(currentLetter, Poco::Net::MailMessage::ENCODING_8BIT);
+
+                if (usingAttachment) {
+                    if (letterIsHTML) {
+                        message.addContent(new Poco::Net::StringPartSource(currentLetter, "text/html; charset=UTF-8"),
+                            Poco::Net::MailMessage::ENCODING_8BIT);
+                    }
+                    else {
+                        message.addContent(new Poco::Net::StringPartSource(currentLetter, "text/plain; charset=UTF-8"),
+                            Poco::Net::MailMessage::ENCODING_8BIT);
+                    }
+                    message.addAttachment(attachmentfile.filename().string(),
+                        new Poco::Net::FilePartSource(attachmentfile.string()),
+                        Poco::Net::MailMessage::ENCODING_BASE64);
+                }
+                else {
+                    if (letterIsHTML) message.setContentType("text/html; charset=UTF-8");
+                    message.setContent(currentLetter, Poco::Net::MailMessage::ENCODING_8BIT);
+                }
+
                 Poco::Net::SecureSMTPClientSession session(cred.host, cred.port);
                 session.setTimeout(Poco::Timespan(10, 0));
                 session.login(Poco::Net::SMTPClientSession::AUTH_LOGIN, cred.username, cred.password);
@@ -653,6 +701,6 @@ bool sender(const std::string& type) {
     std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
     std::cin.get();
     return sentCount > 0;
-}
+        }
 
 // bool microsoftSender() {}

@@ -27,6 +27,8 @@ echomail: app/MailSystem.cpp app/MailUtilities.h \
   /opt/homebrew/opt/poco/include/Poco/AtomicCounter.h \
   /opt/homebrew/opt/poco/include/Poco/Timestamp.h \
   /opt/homebrew/opt/poco/include/Poco/Net/NetException.h \
+  /opt/homebrew/opt/poco/include/Poco/Net/FilePartSource.h \
+  /opt/homebrew/opt/poco/include/Poco/Net/StringPartSource.h \
   /opt/homebrew/opt/poco/include/Poco/Net/SMTPClientSession.h \
   /opt/homebrew/opt/poco/include/Poco/Net/DialogSocket.h \
   /opt/homebrew/opt/poco/include/Poco/Net/StreamSocket.h \
@@ -183,6 +185,8 @@ app/../modules/consoleColorsNFormat.h:
 /opt/homebrew/opt/poco/include/Poco/AtomicCounter.h:
 /opt/homebrew/opt/poco/include/Poco/Timestamp.h:
 /opt/homebrew/opt/poco/include/Poco/Net/NetException.h:
+/opt/homebrew/opt/poco/include/Poco/Net/FilePartSource.h:
+/opt/homebrew/opt/poco/include/Poco/Net/StringPartSource.h:
 /opt/homebrew/opt/poco/include/Poco/Net/SMTPClientSession.h:
 /opt/homebrew/opt/poco/include/Poco/Net/DialogSocket.h:
 /opt/homebrew/opt/poco/include/Poco/Net/StreamSocket.h:

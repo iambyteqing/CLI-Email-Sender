@@ -68,35 +68,23 @@ inline bool isFileEmpty(const fs::path& file) {
     return ec || size == 0;
 }
 
-inline bool isFolderEmpty(const fs::path& path) {
-    if (!fs::exists(path) || !fs::is_directory(path)) return true;
-    return fs::directory_iterator(path) == fs::end(fs::directory_iterator(path));
+inline bool DetectedFile(const fs::path& path) {
+    if (!fs::exists(path) || !fs::is_directory(path)) return false;
+    return fs::directory_iterator(path) != fs::end(fs::directory_iterator(path));
 }
 
 inline void listFolderFiles(const fs::path& path) {
-    if (!fs::exists(path) || !fs::is_directory(path)) {
-        std::cout
-            << Color::brightRed
-            << "  ╔═══════════════════════════════════════╗\n"
-            << "  ║      ✘  DIRECTORY ERROR               ║\n"
-            << "  ╠═══════════════════════════════════════╣\n"
-            << "  ║  CHECK PERMISSIONS AND TRY AGAIN      ║\n"
-            << "  ╚═══════════════════════════════════════╝\n"
-            << Color::reset;
-        delay(1);
-        return;
-    }
 
     std::cout
         << Color::brightCyan
         << "  ╔═══════════════════════════════════════╗\n"
         << "  ║         DIRECTORY CONTENTS            ║\n"
-        << "  ╠═══════════════════════════════════════╣\n";
+        << "  ╚═══════════════════════════════════════╝\n\n";
 
     int count = 0;
     for (const auto& entry : fs::directory_iterator(path)) {
         ++count;
-        std::cout << "  ║ [ " << std::left << std::setw(2) << count << " ] " << entry.path().filename().string() << "\n" << "  ╚═══════════════════════════════════════╝\n" << Color::reset;
+        std::cout << "  [ " << std::left << count << " ] " << entry.path().filename().string() << "\n";
     }
 
 }
@@ -175,6 +163,33 @@ inline bool fillContainer(Container& c, const std::filesystem::path& path) {
     }
     return true;
 }
+
+template <typename Container>
+inline bool fillContainerForMedia(Container& c, const std::filesystem::path& path) {
+    if (!fs::exists(path) || !fs::is_directory(path)) {
+        std::cout
+            << Color::brightRed
+            << "  ╔═══════════════════════════════════════╗\n"
+            << "  ║      ✘  DIRECTORY ERROR               ║\n"
+            << "  ╠═══════════════════════════════════════╣\n"
+            << "  ║  CHECK PERMISSIONS AND TRY AGAIN      ║\n"
+            << "  ╚═══════════════════════════════════════╝\n"
+            << Color::reset;
+        delay(1);
+        clearConsole();
+        return false;
+    }
+
+
+    int count = 0;
+    for (const auto& entry : fs::directory_iterator(path)) {
+        c.push_back(entry.path());
+    }
+    return true;
+
+}
+
+
 
 template <typename Container>
 inline void extractContainer(Container& c, const std::filesystem::path& path) {
