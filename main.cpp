@@ -241,26 +241,7 @@ void handleSender() {
         if (j == 0) return;
 
         if (j == 1) {
-            if (sender("CONSTANT")) {
-                std::cout
-                    << Color::brightCyan
-                    << "  ╔═══════════════════════════════════════╗\n"
-                    << "  ║    CONSTANT OUTBOUND SESSION CLOSED   ║\n"
-                    << "  ╠═══════════════════════════════════════╣\n"
-                    << "  ║  STATUS : ✔  SUCCESSFUL               ║\n"
-                    << "  ╚═══════════════════════════════════════╝\n"
-                    << Color::reset;
-            }
-            else {
-                std::cout
-                    << Color::brightRed
-                    << "  ╔═══════════════════════════════════════╗\n"
-                    << "  ║    CONSTANT OUTBOUND SESSION CLOSED   ║\n"
-                    << "  ╠═══════════════════════════════════════╣\n"
-                    << "  ║  STATUS : ✘  FAILED                   ║\n"
-                    << "  ╚═══════════════════════════════════════╝\n"
-                    << Color::reset;
-            }
+            sender("CONSTANT");
         }
 
         if (j == 2) {
@@ -278,26 +259,7 @@ void handleSender() {
                 << "  DO YOU WANT TO CONTINUE? (Y/N): " << Color::reset;
             std::cin >> c;
             if (c == 'y' || c == 'Y') {
-                if (sender("VARIABLE")) {
-                    std::cout
-                        << Color::brightCyan
-                        << "  ╔═══════════════════════════════════════╗\n"
-                        << "  ║    VARIABLE OUTBOUND SESSION CLOSED   ║\n"
-                        << "  ╠═══════════════════════════════════════╣\n"
-                        << "  ║  STATUS : ✔  SUCCESSFUL               ║\n"
-                        << "  ╚═══════════════════════════════════════╝\n"
-                        << Color::reset;
-                }
-                else {
-                    std::cout
-                        << Color::brightRed
-                        << "  ╔═══════════════════════════════════════╗\n"
-                        << "  ║    VARIABLE OUTBOUND SESSION CLOSED   ║\n"
-                        << "  ╠═══════════════════════════════════════╣\n"
-                        << "  ║  STATUS : ✘  FAILED                   ║\n"
-                        << "  ╚═══════════════════════════════════════╝\n"
-                        << Color::reset;
-                }
+                sender("VARIABLE");
             }
         }
     }
@@ -322,7 +284,7 @@ int main() {
                 << "  ╔═══════════════════════════════════════╗\n"
                 << "  ║            SEE YOU SOON...!           ║\n"
                 << "  ╠═══════════════════════════════════════╣\n"
-                << "  ║  ECHO MAIL | TELEGRAM: ECHOVSL        ║\n"
+                << "  ║      ECHO MAIL | TELEGRAM: ECHOVSL    ║\n"
                 << "  ╚═══════════════════════════════════════╝\n"
                 << Color::reset;
             delay(2);
@@ -338,78 +300,20 @@ int main() {
         case 2:
             programheader("EMAIL EXTRACTOR");
             clearConsole(true);
-            if (extractor()) {
-                std::cout
-                    << Color::brightCyan
-                    << "  ╔═══════════════════════════════════════╗\n"
-                    << "  ║         EXTRACTION COMPLETE           ║\n"
-                    << "  ╠═══════════════════════════════════════╣\n"
-                    << "  ║  STATUS : ✔  SUCCESSFUL               ║\n"
-                    << "  ╚═══════════════════════════════════════╝\n"
-                    << Color::reset;
-            }
-            else {
-                std::cout
-                    << Color::brightRed
-                    << "  ╔═══════════════════════════════════════╗\n"
-                    << "  ║         EXTRACTION COMPLETE           ║\n"
-                    << "  ╠═══════════════════════════════════════╣\n"
-                    << "  ║  STATUS : ✘  FAILED                   ║\n"
-                    << "  ╚═══════════════════════════════════════╝\n"
-                    << Color::reset;
-            }
-
+            extractor();
             break;
 
         case 3:
 
             programheader("SORTER");
             clearConsole(true);
-            if (sorter()) {
-                std::cout
-                    << Color::brightCyan
-                    << "  ╔═══════════════════════════════════════╗\n"
-                    << "  ║         LEAD SORTER COMPLETE          ║\n"
-                    << "  ╠═══════════════════════════════════════╣\n"
-                    << "  ║  STATUS : ✔  SUCCESSFUL               ║\n"
-                    << "  ╚═══════════════════════════════════════╝\n"
-                    << Color::reset;
-            }
-            else {
-                std::cout
-                    << Color::brightRed
-                    << "  ╔═══════════════════════════════════════╗\n"
-                    << "  ║         LEAD SORTER COMPLETE          ║\n"
-                    << "  ╠═══════════════════════════════════════╣\n"
-                    << "  ║  STATUS : ✘  FAILED                   ║\n"
-                    << "  ╚═══════════════════════════════════════╝\n"
-                    << Color::reset;
-            }
+            sorter();
             break;
 
         case 4:
             programheader("SMTP TESTER");
             clearConsole(true);
-            if (smtptester()) {
-                std::cout
-                    << Color::brightCyan
-                    << "  ╔═══════════════════════════════════════╗\n"
-                    << "  ║         SMTP TESTER COMPLETE          ║\n"
-                    << "  ╠═══════════════════════════════════════╣\n"
-                    << "  ║  STATUS : ✔  SUCCESSFUL               ║\n"
-                    << "  ╚═══════════════════════════════════════╝\n"
-                    << Color::reset;
-            }
-            else {
-                std::cout
-                    << Color::brightRed
-                    << "  ╔═══════════════════════════════════════╗\n"
-                    << "  ║         SMTP TESTER COMPLETE          ║\n"
-                    << "  ╠═══════════════════════════════════════╣\n"
-                    << "  ║  STATUS : ✘  FAILED                   ║\n"
-                    << "  ╚═══════════════════════════════════════╝\n"
-                    << Color::reset;
-            }
+            smtptester();
             break;
 
         default:

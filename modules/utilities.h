@@ -127,18 +127,18 @@ inline void clearConsole(const bool isEx = true) {
         ? std::string(Color::brightYellow)
         : std::string(Color::brightCyan);
 
-    std::cout
-        << Color::brightCyan
-        << "  ╔═══════════════════════════════════════════════════════════╗\n"
-        << "  ║  ECHO MAIL    ║  MULTITHREADED TOOL   ║     VERSION 1.0   ║\n"
-        << "  ╠═══════════════╦═══════════════════════╦═══════════════════╣\n"
-        << "  ║  " << std::left << std::setw(13) << os << "║  " << std::setw(19) << dateBuf
-        << "  ║    " << planColor << std::setw(15) << planStr << Color::brightCyan << "║\n"
-        << "  ╠═══════════════╩═══════════════════════╩═══════════════════╣\n"
-        << "  ║  TELEGRAM : TROJANVSL | ECHOVSL                           ║\n"
-        << "  ╚═══════════════════════════════════════════════════════════╝\n"
-        << "\n"
-        << Color::reset;
+    // std::cout
+    //     << Color::brightCyan
+    //     << "  ╔═══════════════════════════════════════════════════════════╗\n"
+    //     << "  ║  ECHO MAIL    ║  MULTITHREADED TOOL   ║     VERSION 1.0   ║\n"
+    //     << "  ╠═══════════════╦═══════════════════════╦═══════════════════╣\n"
+    //     << "  ║  " << std::left << std::setw(13) << os << "║  " << std::setw(19) << dateBuf
+    //     << "  ║    " << planColor << std::setw(15) << planStr << Color::brightCyan << "║\n"
+    //     << "  ╠═══════════════╩═══════════════════════╩═══════════════════╣\n"
+    //     << "  ║  TELEGRAM : TROJANVSL | ECHOVSL                           ║\n"
+    //     << "  ╚═══════════════════════════════════════════════════════════╝\n"
+    //     << "\n"
+    //     << Color::reset;
 
 
 }

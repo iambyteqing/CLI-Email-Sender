@@ -35,7 +35,7 @@ bool sender(const std::string& type) {
         failedsmtp = fs::path(parent) / "EMAIL SENDER" / type / "JUNK" / "failedsmtp.txt",
         attachments = fs::path(parent) / "EMAIL SENDER" / type / "ACTIVE" / "ATTACHMENTS",
         attachmentfile = "";
-
+    bool usingCustomSender = false, usingAttachment = false;
 
 
     if (isFileEmpty(leads) || isFileEmpty(letter) ||
@@ -46,8 +46,8 @@ bool sender(const std::string& type) {
             << "  ╔═══════════════════════════════════════╗\n"
             << "  ║      ✘  SESSION FILES EMPTY           ║\n"
             << "  ╠═══════════════════════════════════════╣\n"
-            << "  ║ TYPE : " << type << "                \n"
-            << "  ║ CHECK YOUR FILES AND TRY AGAIN       ║\n"
+            << "  ║ TYPE : " << type << "                       ║\n"
+            << "  ║ CHECK YOUR FILES AND TRY AGAIN        ║\n"
             << "  ╚═══════════════════════════════════════╝\n"
             << Color::reset;
         delay(3);
@@ -89,7 +89,7 @@ bool sender(const std::string& type) {
         }
     }
 
-    bool usingAttachment = false;
+
     if (DetectedFile(attachments)) {
         clearConsole();
 
@@ -390,7 +390,7 @@ bool sender(const std::string& type) {
             }
 #endif
             std::this_thread::sleep_for(std::chrono::milliseconds(100));
-            }
+        }
         });
 
     auto sendWorker = [&](std::vector<std::string> chunk) {
@@ -701,6 +701,6 @@ bool sender(const std::string& type) {
     std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
     std::cin.get();
     return sentCount > 0;
-        }
+}
 
 // bool microsoftSender() {}
