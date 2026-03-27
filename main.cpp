@@ -6,14 +6,16 @@ int homedisplay() {
     int x;
     std::cout
         << Color::brightCyan
-        << "  ╔═══════════════════════════════════════╗\n"
-        << "  ║  [1]  EMAIL SENDER                    ║\n"
-        << "  ║  [2]  LEAD EXTRACTOR                  ║\n"
-        << "  ║  [3]  LEAD SORTER                     ║\n"
-        << "  ║  [4]  SMTP TESTER                     ║\n"
-        << "  ╠═══════════════════════════════════════╣\n"
-        << "  ║  [0]  EXIT                            ║\n"
-        << "  ╚═══════════════════════════════════════╝\n"
+        << "  ╔═══════════════════════════════════════════════╗\n"
+        << "  ║ WELCOME BACK | ECHOMAIL | TELEGRAM: ECHOVSL   ║\n"
+        << "  ╠═══════════════════════════════════════════════╣\n"
+        << "  ║  [1]  EMAIL SENDER                            ║\n"
+        << "  ║  [2]  EMAIL EXTRACTOR                         ║\n"
+        << "  ║  [3]  DUAL EMAIL SORTER                       ║\n"
+        << "  ║  [4]  FAST SMTP(S) TESTER                     ║\n"
+        << "  ╠═══════════════════════════════════════════════╣\n"
+        << "  ║  [0]  EXIT PROGRAM                            ║\n"
+        << "  ╚═══════════════════════════════════════════════╝\n"
         << "\n"
         << "  CHOOSE PROGRAM: ";
     std::cin >> x;

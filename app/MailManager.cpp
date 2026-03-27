@@ -357,17 +357,35 @@ bool smtptester() {
     while (std::getline(inputFile, line)) {
         if (line.empty()) continue;
         std::istringstream ss(line);
-        std::string host, portStr, user, pass;
+        std::string host, portStr, user, pass, from;
         if (std::getline(ss, host, '|') &&
             std::getline(ss, portStr, '|') &&
             std::getline(ss, user, '|') &&
-            std::getline(ss, pass)) {
+            std::getline(ss, pass, '|') &&
+            std::getline(ss, from)) {
             try {
-                smtps.push_back({ host, user, pass, std::stoi(portStr) });
+                smtps.push_back({ host, user, pass, from, std::stoi(portStr) });
             }
             catch (...) {
-                std::cout << Color::brightRed << "[ERR] SKIPPING INVALID LINE: " << line << "\n";
+                std::cout
+                    << Color::brightRed
+                    << "  ╔═══════════════════════════════════════╗\n"
+                    << "  ║      ✘  INVALID SMTP SKIPPED          ║\n"
+                    << "  ╚═══════════════════════════════════════╝\n"
+                    << "  SMTP: " << line << "\n"
+                    << Color::reset;
+                delay(2);
             }
+        }
+        else {
+            std::cout
+                << Color::brightRed
+                << "  ╔═══════════════════════════════════════╗\n"
+                << "  ║      ✘  INVALID SMTP SKIPPED          ║\n"
+                << "  ╚═══════════════════════════════════════╝\n"
+                << "  SMTP: " << line << "\n"
+                << Color::reset;
+            delay(2);
         }
     }
     inputFile.close();
@@ -461,7 +479,7 @@ bool smtptester() {
 
             try {
                 Poco::Net::MailMessage message;
-                message.setSender("ECHO MAIL <" + cred.username + ">");
+                message.setSender("ECHO MAIL <" + cred.customemail + ">");
                 message.addRecipient(Poco::Net::MailRecipient(
                     Poco::Net::MailRecipient::PRIMARY_RECIPIENT, recipient));
                 message.setSubject("SMTP CONNECTIVITY CONFIRMATION");

@@ -23,10 +23,10 @@
 
 inline std::mutex mtx;
 struct SMTPCredential {
-    std::string host, username, password;
+    std::string host, username, password, customemail;
     int port;
     std::string raw() const {
-        return host + "|" + std::to_string(port) + "|" + username + "|" + password;
+        return host + "|" + std::to_string(port) + "|" + username + "|" + password + "|" + customemail;
     }
 };
 enum class SMTPResult { SUCCESS, DEAD, THROTTLED, UNKNOWN };

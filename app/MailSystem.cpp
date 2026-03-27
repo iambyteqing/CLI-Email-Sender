@@ -158,24 +158,35 @@ bool sender(const std::string& type) {
         while (std::getline(file, line)) {
             if (line.empty()) continue;
             std::istringstream ss(line);
-            std::string host, portStr, user, pass;
+            std::string host, portStr, user, pass, from;
             if (std::getline(ss, host, '|') &&
                 std::getline(ss, portStr, '|') &&
                 std::getline(ss, user, '|') &&
-                std::getline(ss, pass)) {
+                std::getline(ss, pass, '|') &&
+                std::getline(ss, from)) {
                 try {
-                    smtpList.push_back({ host, user, pass, std::stoi(portStr) });
+                    smtpList.push_back({ host, user, pass, from, std::stoi(portStr) });
                 }
                 catch (...) {
                     std::cout
                         << Color::brightRed
                         << "  ╔═══════════════════════════════════════╗\n"
                         << "  ║      ✘  INVALID SMTP SKIPPED          ║\n"
-                        << "  ╠═══════════════════════════════════════╣\n"
-                        << "  ║  ENTRY : " << line << "\n"
                         << "  ╚═══════════════════════════════════════╝\n"
+                        << "  SMTP: " << line << "\n"
                         << Color::reset;
+                    delay(2);
                 }
+            }
+            else {
+                std::cout
+                    << Color::brightRed
+                    << "  ╔═══════════════════════════════════════╗\n"
+                    << "  ║      ✘  INVALID SMTP SKIPPED          ║\n"
+                    << "  ╚═══════════════════════════════════════╝\n"
+                    << "  SMTP: " << line << "\n"
+                    << Color::reset;
+                delay(2);
             }
         }
     }
@@ -457,7 +468,7 @@ bool sender(const std::string& type) {
 
             try {
                 Poco::Net::MailMessage message;
-                message.setSender(senderName + " <" + cred.username + ">");
+                message.setSender(senderName + " <" + cred.customemail + ">");
                 message.addRecipient(Poco::Net::MailRecipient(Poco::Net::MailRecipient::PRIMARY_RECIPIENT, lead));
                 message.setSubject(subject);
 
@@ -510,7 +521,7 @@ bool sender(const std::string& type) {
                 }
                 {
                     std::lock_guard<std::mutex> lock(printMutex);
-                    printSentResult(sentCount, lead, senderName, subject, cred.username);
+                    printSentResult(sentCount, lead, senderName, subject, cred.customemail);
                 }
 
             }
