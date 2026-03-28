@@ -3,6 +3,7 @@ EFLAG  = -std=c++20 \
          -stdlib=libc++ \
          -Imodules \
          -Iapp \
+         -Isecurity \
          -MMD -MP
 
 SOURCE = \
@@ -33,7 +34,9 @@ ifeq ($(UNAME_S),Darwin)
             -L$(OPENSSL_PREFIX)/lib \
             -ljsoncpp -lcurl \
             -lPocoNet -lPocoNetSSL -lPocoFoundation \
-            -lssl -lcrypto
+            -lssl -lcrypto \
+            -framework Security \
+            -framework CoreFoundation
 
 else ifeq ($(UNAME_S),Linux)
   EFLAG  += -I/usr/include/jsoncpp

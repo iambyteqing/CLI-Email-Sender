@@ -714,4 +714,4 @@ bool sender(const std::string& type) {
     return sentCount > 0;
 }
 
-// bool microsoftSender() {}
+// bool office() {}

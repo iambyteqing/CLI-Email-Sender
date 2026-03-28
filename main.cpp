@@ -1,13 +1,14 @@
 #include "app/MailUtilities.h"
+#include "security/license.h"
 static bool rootIsset = false;
 
-int homedisplay() {
+int homedisplay(std::string exp) {
     clearConsole(false);
     int x;
     std::cout
         << Color::brightCyan
         << "  ╔═══════════════════════════════════════════════╗\n"
-        << "  ║ WELCOME BACK | ECHOMAIL | TELEGRAM: ECHOVSL   ║\n"
+        << "    " << exp << " DAYS LEFT | ECHOMAIL | TELEGRAM: ECHOVSL   \n"
         << "  ╠═══════════════════════════════════════════════╣\n"
         << "  ║  [1]  EMAIL SENDER                            ║\n"
         << "  ║  [2]  EMAIL EXTRACTOR                         ║\n"
@@ -26,14 +27,14 @@ int homedisplay() {
         clearConsole(true);
         std::cout << Color::brightRed << "[ERR] INVALID INPUT, ENTER NUMBERS ONLY\n";
         delay(2);
-        return homedisplay();
+        return homedisplay(exp);
     }
 
     if (x < 0 || x > 4) {
         clearConsole(true);
         std::cout << Color::brightRed << "[ERR] INVALID CHOICE, PLEASE CHOOSE BETWEEN THE OPTIONS\n";
         delay(2);
-        return homedisplay();
+        return homedisplay(exp);
     }
     return x;
 }
@@ -271,12 +272,30 @@ int main() {
 #if defined(__APPLE__) || defined(__unix__)
     printf("\033[8;30;90t");  // 30 rows, 90 columns
 #endif
+
+    int days = checkLicense();
+
+    if (days == 0) {
+        clearConsole(0);
+        std::cout
+            << Color::brightRed
+            << "  ╔═══════════════════════════════════════╗\n"
+            << "  ║      ✘  LICENSE EXPIRED               ║\n"
+            << "  ╠═══════════════════════════════════════╣\n"
+            << "  ║  CONTACT TELEGRAM : ECHOVSL           ║\n"
+            << "  ╚═══════════════════════════════════════╝\n"
+            << Color::reset;
+        delay(3);
+        return 0;
+    }
+
+
     if (!rootIsset) {
         if (!getRootReady()) return 0;
     }
 
     while (true) {
-        const int choice = homedisplay();
+        const int choice = homedisplay(std::to_string(days));
 
         switch (choice) {
         case 0:
