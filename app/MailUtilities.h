@@ -1,5 +1,5 @@
+#pragma once
 #include "../modules/utilities.h"
-
 #include <Poco/Exception.h>
 #include <Poco/Net/MailMessage.h>
 #include <Poco/Net/NetException.h>

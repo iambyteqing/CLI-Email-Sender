@@ -16,8 +16,7 @@ inline bool saveExpiry(std::time_t expiry) {
     CFStringRef account = CFStringCreateWithCString(nullptr, ACCOUNT_NAME.c_str(), kCFStringEncodingUTF8);
     CFDataRef   data = CFDataCreate(nullptr, (const UInt8*)value.c_str(), value.size());
 
-    CFMutableDictionaryRef deleteQuery = CFDictionaryCreateMutable(nullptr, 0,
-        &kCFTypeDictionaryKeyCallBacks, &kCFTypeDictionaryValueCallBacks);
+    CFMutableDictionaryRef deleteQuery = CFDictionaryCreateMutable(nullptr, 0, &kCFTypeDictionaryKeyCallBacks, &kCFTypeDictionaryValueCallBacks);
     CFDictionarySetValue(deleteQuery, kSecClass, kSecClassGenericPassword);
     CFDictionarySetValue(deleteQuery, kSecAttrService, service);
     CFDictionarySetValue(deleteQuery, kSecAttrAccount, account);
@@ -137,7 +136,6 @@ inline bool loadExpiry(std::time_t& expiry) {
 
 #endif
 
-// ── Shared across all platforms ───────────────────────────────────────
 
 inline int daysRemaining(std::time_t expiry) {
     std::time_t now = std::time(nullptr);
