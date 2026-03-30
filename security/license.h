@@ -9,33 +9,44 @@
 inline const std::string SERVICE_NAME = "com.echomail.license";
 inline const std::string ACCOUNT_NAME = "expiry";
 
+#include <Security/Security.h>
+#include <CoreFoundation/CoreFoundation.h>
+#include <string>
+
 inline bool saveExpiry(std::time_t expiry) {
     std::string value = std::to_string(expiry);
 
     CFStringRef service = CFStringCreateWithCString(nullptr, SERVICE_NAME.c_str(), kCFStringEncodingUTF8);
     CFStringRef account = CFStringCreateWithCString(nullptr, ACCOUNT_NAME.c_str(), kCFStringEncodingUTF8);
-    CFDataRef   data = CFDataCreate(nullptr, (const UInt8*)value.c_str(), value.size());
+    CFDataRef data = CFDataCreate(nullptr, (const UInt8*)value.c_str(), value.size());
 
-    CFMutableDictionaryRef deleteQuery = CFDictionaryCreateMutable(nullptr, 0, &kCFTypeDictionaryKeyCallBacks, &kCFTypeDictionaryValueCallBacks);
-    CFDictionarySetValue(deleteQuery, kSecClass, kSecClassGenericPassword);
-    CFDictionarySetValue(deleteQuery, kSecAttrService, service);
-    CFDictionarySetValue(deleteQuery, kSecAttrAccount, account);
-    SecItemDelete(deleteQuery);
-    CFRelease(deleteQuery);
-
-    CFMutableDictionaryRef addQuery = CFDictionaryCreateMutable(nullptr, 0,
+    CFMutableDictionaryRef query = CFDictionaryCreateMutable(nullptr, 0,
         &kCFTypeDictionaryKeyCallBacks, &kCFTypeDictionaryValueCallBacks);
-    CFDictionarySetValue(addQuery, kSecClass, kSecClassGenericPassword);
-    CFDictionarySetValue(addQuery, kSecAttrService, service);
-    CFDictionarySetValue(addQuery, kSecAttrAccount, account);
-    CFDictionarySetValue(addQuery, kSecValueData, data);
 
-    OSStatus status = SecItemAdd(addQuery, nullptr);
+    CFDictionarySetValue(query, kSecClass, kSecClassGenericPassword);
+    CFDictionarySetValue(query, kSecAttrService, service);
+    CFDictionarySetValue(query, kSecAttrAccount, account);
+    CFDictionarySetValue(query, kSecAttrSynchronizable, kCFBooleanFalse);
+
+    CFMutableDictionaryRef update = CFDictionaryCreateMutable(nullptr, 0,
+        &kCFTypeDictionaryKeyCallBacks, &kCFTypeDictionaryValueCallBacks);
+
+    CFDictionarySetValue(update, kSecValueData, data);
+
+    OSStatus status = SecItemUpdate(query, update);
+
+    if (status == errSecItemNotFound) {
+        CFDictionarySetValue(query, kSecValueData, data);
+        status = SecItemAdd(query, nullptr);
+    }
 
     CFRelease(service);
     CFRelease(account);
     CFRelease(data);
-    CFRelease(addQuery);
+    CFRelease(query);
+    CFRelease(update);
+
+    if (status == errSecUserCanceled || status == errSecAuthFailed) return false;
 
     return status == errSecSuccess;
 }
@@ -46,29 +57,43 @@ inline bool loadExpiry(std::time_t& expiry) {
 
     CFMutableDictionaryRef query = CFDictionaryCreateMutable(nullptr, 0,
         &kCFTypeDictionaryKeyCallBacks, &kCFTypeDictionaryValueCallBacks);
+
     CFDictionarySetValue(query, kSecClass, kSecClassGenericPassword);
     CFDictionarySetValue(query, kSecAttrService, service);
     CFDictionarySetValue(query, kSecAttrAccount, account);
+    CFDictionarySetValue(query, kSecAttrSynchronizable, kCFBooleanFalse);
     CFDictionarySetValue(query, kSecReturnData, kCFBooleanTrue);
     CFDictionarySetValue(query, kSecMatchLimit, kSecMatchLimitOne);
 
     CFTypeRef result = nullptr;
-    OSStatus  status = SecItemCopyMatching(query, &result);
+    OSStatus status = SecItemCopyMatching(query, &result);
 
     CFRelease(service);
     CFRelease(account);
     CFRelease(query);
 
-    if (status != errSecSuccess || !result) return false;
+    if (status == errSecUserCanceled || status == errSecAuthFailed)
+        return false;
+
+    if (status != errSecSuccess || !result)
+        return false;
 
     CFDataRef data = (CFDataRef)result;
+
     std::string value(
         reinterpret_cast<const char*>(CFDataGetBytePtr(data)),
-        CFDataGetLength(data));
+        CFDataGetLength(data)
+    );
+
     CFRelease(result);
 
-    try { expiry = std::stoll(value); return true; }
-    catch (...) { return false; }
+    try {
+        expiry = static_cast<std::time_t>(std::stoll(value));
+        return true;
+    }
+    catch (...) {
+        return false;
+    }
 }
 
 #elif defined(__linux__)
@@ -137,17 +162,19 @@ inline bool loadExpiry(std::time_t& expiry) {
 #endif
 
 
-inline int daysRemaining(std::time_t expiry) {
-    std::time_t now = std::time(nullptr);
-    if (now >= expiry) return 0;
-    return (int)((expiry - now) / (24 * 60 * 60));
+inline unsigned int daysRemaining(std::time_t expiry) {
+    std::time_t currentTime = std::time(nullptr);
+    if (expiry <= currentTime)  return 0;
+    constexpr std::time_t SECONDS_PER_DAY = 86400;
+    std::time_t secondsLeft = expiry - currentTime;
+    return static_cast<unsigned int>((secondsLeft + SECONDS_PER_DAY - 1) / SECONDS_PER_DAY);
 }
 
-inline int checkLicense() {
+inline signed int checkLicense() {
     std::time_t expiry;
     if (!loadExpiry(expiry)) {
         expiry = std::time(nullptr) + (90 * 24 * 60 * 60);
-        saveExpiry(expiry);
+        if (!saveExpiry(expiry)) return -1;
     }
     return daysRemaining(expiry);
 }

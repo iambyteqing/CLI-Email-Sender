@@ -81,7 +81,7 @@ bool getRootReady() {
             << "  ╔═══════════════════════════════════════╗\n"
             << "  ║            SEE YOU SOON...!           ║\n"
             << "  ╠═══════════════════════════════════════╣\n"
-            << "  ║  ECHO MAIL | TELEGRAM: ECHOVSL        ║\n"
+            << "  ║  ECHOMAIL | TELEGRAM: ECHOVSL         ║\n"
             << "  ╚═══════════════════════════════════════╝\n"
             << Color::reset;
         delay(2);
@@ -273,14 +273,31 @@ int main() {
     printf("\033[8;30;90t");  // 30 rows, 90 columns
 #endif
 
-    int days = checkLicense();
+    const unsigned int days = checkLicense();
+    std::cout << days;
+    delay(5);
+    if (days == -1) {
+        clearConsole(true);
+        std::cout
+            << Color::brightRed
+            << "  ╔═══════════════════════════════════════╗\n"
+            << "  ║      ✘  KEYCHAIN ACCESS DENIED        ║\n"
+            << "  ╠═══════════════════════════════════════╣\n"
+            << "  ║ KEYCHAIN ACCESS IS REQUIRED.          ║\n"
+            << "  ║ RESTART AND AUTHORIZE KEYCHAIN ACCESS ║\n"
+            << "  ╚═══════════════════════════════════════╝\n"
+            << Color::reset;
+        delay(3);
+        clearConsole(true);
+        return 0;
+    }
 
     if (days == 0) {
         clearConsole(0);
         std::cout
             << Color::brightRed
             << "  ╔═══════════════════════════════════════╗\n"
-            << "  ║      ✘  LICENSE EXPIRED               ║\n"
+            << "  ║       ✘  LICENSE HAS EXPIRED          ║\n"
             << "  ╠═══════════════════════════════════════╣\n"
             << "  ║  CONTACT TELEGRAM : ECHOVSL           ║\n"
             << "  ╚═══════════════════════════════════════╝\n"
@@ -288,6 +305,18 @@ int main() {
         delay(3);
         return 0;
     }
+
+    clearConsole(true);
+    std::cout
+        << (days > 10 ? Color::brightCyan : Color::brightYellow)
+        << "  ╔═══════════════════════════════════════╗\n"
+        << "  ║    ⚠ LICENSE EXPIRATION INFORMATION   ║\n"
+        << "  ╠═══════════════════════════════════════╣\n"
+        << "  ║  YOUR LICENSE EXPIRES IN " << days << " DAY(S)       \n"
+        << "  ╚═══════════════════════════════════════╝\n"
+        << Color::reset;
+    delay(3);
+
 
 
     if (!rootIsset) {

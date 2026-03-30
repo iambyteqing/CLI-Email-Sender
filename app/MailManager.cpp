@@ -515,9 +515,8 @@ bool smtptester() {
                 std::cout
                     << Color::brightGreen
                     << "  ╔═══════════════════════════════════════╗\n"
-                    << "  ║  [" << idx << "]  ✔  SMTP IS LIVE  \n"
+                    << "  ║  [" << idx << "]  ✔  SMTP IS ACTIVE    \n"
                     << "  ╠═══════════════════════════════════════╣\n"
-                    << "  ║  STATUS : ACTIVE                      ║\n"
                     << "  ║  HOST : " << cred.host << "\n"
                     << "  ║  PORT : " << cred.port << "\n"
                     << "  ║  USER : " << cred.username << "\n"
@@ -538,7 +537,6 @@ bool smtptester() {
                         << "  ╔═══════════════════════════════════════╗\n"
                         << "  ║  [" << idx << "] ✘  SMTP IS THROTTLED → DEAD  \n"
                         << "  ╠═══════════════════════════════════════╣\n"
-                        << "  ║  STATUS : THROTTLED → DEAD            ║\n"
                         << "  ║  HOST   : " << cred.host << "\n"
                         << "  ║  PORT   : " << cred.port << "\n"
                         << "  ║  USER   : " << cred.username << "\n"
@@ -558,7 +556,7 @@ bool smtptester() {
                         << "  ╔═══════════════════════════════════════╗\n"
                         << "  ║  [" << idx << "] ⚠ SMTP IS THROTTLED  \n"
                         << "  ╠═══════════════════════════════════════╣\n"
-                        << "  ║  STATUS : QUEUED FOR RETRY            ║\n"
+                        << "  ║  QUEUED FOR RETRY                     ║\n"
                         << "  ║  HOST   : " << cred.host << "\n"
                         << "  ║  USER   : " << cred.username << "\n"
                         << "  ║  PASS   : " << cred.password << "\n"
@@ -579,7 +577,6 @@ bool smtptester() {
                     << "  ╔═══════════════════════════════════════╗\n"
                     << "  ║  [" << idx << "] ✘ SMTP IS DEAD \n"
                     << "  ╠═══════════════════════════════════════╣\n"
-                    << "  ║  STATUS : FAILED                      ║\n"
                     << "  ║  HOST : " << cred.host << "\n"
                     << "  ║  PORT : " << cred.port << "\n"
                     << "  ║  USER : " << cred.username << "\n"
@@ -631,7 +628,7 @@ bool smtptester() {
     std::cout
         << Color::brightCyan
         << "  ╔═══════════════════════════════════════╗\n"
-        << "  ║       TOTAL SMTP TESTER SUMMARY       ║\n"
+        << "  ║        TOTAL SMTP TESTS SUMMARY       ║\n"
         << "  ╠═══════════════════════════════════════╣\n"
         << "  ║  LIVE  : " << successCount << "\n"
         << "  ║  DEAD  : " << failCount << "\n"
