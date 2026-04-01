@@ -4,7 +4,6 @@ EFLAG  = -std=c++20 \
          -Imodules \
          -Iapp \
          -Isecurity \
-         -MMD -MP
 
 SOURCE = \
 main.cpp \
@@ -85,4 +84,8 @@ clean:
 	@echo "  ║  CLEAN COMPLETE                       ║"
 	@echo "  ╚═══════════════════════════════════════╝"
 	@echo ""
+	@strip $(APP) $(OBJECTS) $(DEPS) | xargs rm -f
 	@rm -f $(APP) $(OBJECTS) $(DEPS)
+	@rm -rf app/*.o app/*.d *.d *.o
+	@rm -rf security/*.o security/*.d
+	@rm -rf modules/*.o modules/*.d
