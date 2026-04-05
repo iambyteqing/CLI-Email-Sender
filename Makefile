@@ -19,16 +19,30 @@ DEPS    = $(SOURCE:.cpp=.d)
 UNAME_S := $(shell uname -s)
 
 ifeq ($(UNAME_S),Darwin)
-  POCO_PREFIX    = /opt/homebrew/opt/poco
-  OPENSSL_PREFIX = /opt/homebrew/opt/openssl@3
+  UNAME_M := $(shell uname -m)
 
-  EFLAG += -I/opt/homebrew/Cellar/jsoncpp/1.9.6/include \
-           -I/usr/include \
+  ifeq ($(UNAME_M),arm64)
+    HOMEBREW_PREFIX = /opt/homebrew
+  else
+    HOMEBREW_PREFIX = /usr/local
+  endif
+
+  BREW := $(shell which brew 2>/dev/null)
+  ifndef BREW
+    $(error Homebrew not found. Please install it from https://brew.sh)
+  endif
+
+  POCO_PREFIX    = $(HOMEBREW_PREFIX)/opt/poco
+  OPENSSL_PREFIX = $(HOMEBREW_PREFIX)/opt/openssl@3
+  JSONCPP_PREFIX = $(shell brew --prefix jsoncpp)
+  CURL_PREFIX    = $(shell brew --prefix curl)
+
+  EFLAG += -I$(JSONCPP_PREFIX)/include \
            -I$(POCO_PREFIX)/include \
            -I$(OPENSSL_PREFIX)/include
 
-  LDFLAGS = -L/opt/homebrew/Cellar/jsoncpp/1.9.6/lib \
-            -L/opt/homebrew/opt/curl/lib \
+  LDFLAGS = -L$(JSONCPP_PREFIX)/lib \
+            -L$(CURL_PREFIX)/lib \
             -L$(POCO_PREFIX)/lib \
             -L$(OPENSSL_PREFIX)/lib \
             -ljsoncpp -lcurl \
@@ -49,27 +63,28 @@ all:
 	@echo "  ╔═══════════════════════════════════════╗"
 	@echo "  ║       ECHO MAIL | BUILD STARTED       ║"
 	@echo "  ╠═══════════════════════════════════════╣"
-	@echo "  ║  PLATFORM : $(UNAME_S)"
-	@echo "  ║  COMPILER : $(E)"
-	@echo "  ║  TARGET   : $(APP)"
-	@echo "  ║  SOURCES  : $(words $(SOURCE)) FILE(S)"
+	@echo "  ║  PLATFORM : $(UNAME_S)                "
+	@echo "  ║  ARCH     : $(shell uname -m)          "
+	@echo "  ║  COMPILER : $(E)                       "
+	@echo "  ║  TARGET   : $(APP)                     "
+	@echo "  ║  SOURCES  : $(words $(SOURCE)) FILE(S) "
 	@echo "  ╠═══════════════════════════════════════╣"
 	@echo "  ║  COMPILING, PLEASE WAIT...            ║"
 	@echo "  ╚═══════════════════════════════════════╝"
 	@echo ""
 	@$(E) $(EFLAG) $(SOURCE) -o $(APP) $(LDFLAGS) && \
-		echo "" && \
-		echo "  ╔═══════════════════════════════════════╗" && \
-		echo "  ║           BUILD SUCCESSFUL            ║" && \
-		echo "  ╚═══════════════════════════════════════╝" && \
-		echo "" || \
-		( \
-		echo "" && \
-		echo "  ╔═══════════════════════════════════════╗" && \
-		echo "  ║              BUILD FAILED             ║" && \
-		echo "  ╚═══════════════════════════════════════╝" && \
-		echo "" \
-		)
+	echo "" && \
+	echo "  ╔═══════════════════════════════════════╗" && \
+	echo "  ║           BUILD SUCCESSFUL            ║" && \
+	echo "  ╚═══════════════════════════════════════╝" && \
+	echo "" || \
+	( \
+	echo "" && \
+	echo "  ╔═══════════════════════════════════════╗" && \
+	echo "  ║              BUILD FAILED             ║" && \
+	echo "  ╚═══════════════════════════════════════╝" && \
+	echo "" \
+	)
 
 clean:
 	@clear
@@ -84,8 +99,9 @@ clean:
 	@echo "  ║  CLEAN COMPLETE                       ║"
 	@echo "  ╚═══════════════════════════════════════╝"
 	@echo ""
-	@strip $(APP) $(OBJECTS) $(DEPS) | xargs rm -f
 	@rm -f $(APP) $(OBJECTS) $(DEPS)
 	@rm -rf app/*.o app/*.d *.d *.o
 	@rm -rf security/*.o security/*.d
 	@rm -rf modules/*.o modules/*.d
+
+.PHONY: all clean
