@@ -374,6 +374,13 @@ bool sender(const std::string& type) {
         return false;
     }
 
+    Poco::Net::initializeSSL();
+    Poco::Net::SSLManager::InvalidCertificateHandlerPtr ptrHandler(
+        new Poco::Net::AcceptCertificateHandler(false));
+    Poco::Net::Context::Ptr ptrContext(
+        new Poco::Net::Context(Poco::Net::Context::CLIENT_USE, ""));
+    Poco::Net::SSLManager::instance().initializeClient(nullptr, ptrHandler, ptrContext);
+
     auto startKeyListener = [&]() -> std::thread {
         return std::thread([&]() {
             while (!stopRequested) {
@@ -398,6 +405,27 @@ bool sender(const std::string& type) {
                 std::this_thread::sleep_for(std::chrono::milliseconds(100));
             }
             });
+        };
+
+    auto sendSession = [&](const SMTPCredential& c, Poco::Net::MailMessage& message) {
+        if (c.port == 465) {
+            Poco::Net::SecureSMTPClientSession session(c.host, c.port);
+            session.setTimeout(Poco::Timespan(10, 0));
+            session.login(Poco::Net::SMTPClientSession::AUTH_LOGIN,
+                c.username, c.password);
+            session.sendMessage(message);
+            session.close();
+        }
+        else {
+            Poco::Net::SecureSMTPClientSession session(c.host, c.port);
+            session.setTimeout(Poco::Timespan(10, 0));
+            session.login();
+            session.startTLS();
+            session.login(Poco::Net::SMTPClientSession::AUTH_LOGIN,
+                c.username, c.password);
+            session.sendMessage(message);
+            session.close();
+        }
         };
 
     auto sendWorker = [&](std::vector<std::string> chunk) {
@@ -453,42 +481,46 @@ bool sender(const std::string& type) {
             bool success = false;
             bool smtpDead = false;
 
-            try {
-                Poco::Net::MailMessage message;
-                message.setSender(senderName + " <" + cred.customemail + ">");
-                message.addRecipient(Poco::Net::MailRecipient(
+            auto prepareMessage = [&](const SMTPCredential& c) -> Poco::Net::MailMessage* {
+                Poco::Net::MailMessage* msg = new Poco::Net::MailMessage();
+                msg->setSender(senderName + " <" + c.customemail + ">");
+                msg->addRecipient(Poco::Net::MailRecipient(
                     Poco::Net::MailRecipient::PRIMARY_RECIPIENT, lead));
-                message.setSubject(subject);
-
+                msg->setSubject(subject);
                 if (usingAttachment) {
                     if (letterIsHTML) {
-                        message.addContent(new Poco::Net::StringPartSource(
+                        msg->addContent(new Poco::Net::StringPartSource(
                             currentLetter, "text/html; charset=UTF-8"),
                             Poco::Net::MailMessage::ENCODING_8BIT);
                     }
                     else {
-                        message.addContent(new Poco::Net::StringPartSource(
+                        msg->addContent(new Poco::Net::StringPartSource(
                             currentLetter, "text/plain; charset=UTF-8"),
                             Poco::Net::MailMessage::ENCODING_8BIT);
                     }
-                    message.addAttachment(attachmentfile.filename().string(),
+                    msg->addAttachment(attachmentfile.filename().string(),
                         new Poco::Net::FilePartSource(attachmentfile.string()),
                         Poco::Net::MailMessage::ENCODING_BASE64);
                 }
                 else {
                     if (letterIsHTML)
-                        message.setContentType("text/html; charset=UTF-8");
-                    message.setContent(currentLetter, Poco::Net::MailMessage::ENCODING_8BIT);
+                        msg->setContentType("text/html; charset=UTF-8");
+                    msg->setContent(currentLetter, Poco::Net::MailMessage::ENCODING_8BIT);
                 }
+                return msg;
+                };
 
-                Poco::Net::SecureSMTPClientSession session(cred.host, cred.port);
-                session.setTimeout(Poco::Timespan(10, 0));
-                session.login(Poco::Net::SMTPClientSession::AUTH_LOGIN,
-                    cred.username, cred.password);
-                session.sendMessage(message);
-                session.close();
-                success = true;
-
+            try {
+                Poco::Net::MailMessage* msg = prepareMessage(cred);
+                try {
+                    sendSession(cred, *msg);
+                    delete msg;
+                    success = true;
+                }
+                catch (...) {
+                    delete msg;
+                    throw;
+                }
             }
             catch (Poco::Net::SMTPException& e) {
                 int code = e.code();
@@ -559,7 +591,6 @@ bool sender(const std::string& type) {
                         << "  ║ HOST : " << cred.host << "\n"
                         << "  ║ PORT : " << cred.port << "\n"
                         << "  ║ USER : " << cred.username << "\n"
-                        << "  ║ PASS : " << cred.password << "\n"
                         << "  ╚═══════════════════════════════════════════════════╝\n"
                         << Color::reset;
                 }
@@ -586,41 +617,15 @@ bool sender(const std::string& type) {
                 else if (hasNext) {
                     bool retrySuccess = false;
                     try {
-                        Poco::Net::MailMessage message;
-                        message.setSender(senderName + " <" + nextCred.customemail + ">");
-                        message.addRecipient(Poco::Net::MailRecipient(
-                            Poco::Net::MailRecipient::PRIMARY_RECIPIENT, lead));
-                        message.setSubject(subject);
-
-                        if (usingAttachment) {
-                            if (letterIsHTML) {
-                                message.addContent(new Poco::Net::StringPartSource(
-                                    currentLetter, "text/html; charset=UTF-8"),
-                                    Poco::Net::MailMessage::ENCODING_8BIT);
-                            }
-                            else {
-                                message.addContent(new Poco::Net::StringPartSource(
-                                    currentLetter, "text/plain; charset=UTF-8"),
-                                    Poco::Net::MailMessage::ENCODING_8BIT);
-                            }
-                            message.addAttachment(attachmentfile.filename().string(),
-                                new Poco::Net::FilePartSource(attachmentfile.string()),
-                                Poco::Net::MailMessage::ENCODING_BASE64);
+                        Poco::Net::MailMessage* msg = prepareMessage(nextCred);
+                        try {
+                            sendSession(nextCred, *msg);
+                            delete msg;
+                            retrySuccess = true;
                         }
-                        else {
-                            if (letterIsHTML)
-                                message.setContentType("text/html; charset=UTF-8");
-                            message.setContent(currentLetter, Poco::Net::MailMessage::ENCODING_8BIT);
+                        catch (...) {
+                            delete msg;
                         }
-
-                        Poco::Net::SecureSMTPClientSession session(nextCred.host, nextCred.port);
-                        session.setTimeout(Poco::Timespan(10, 0));
-                        session.login(Poco::Net::SMTPClientSession::AUTH_LOGIN,
-                            nextCred.username, nextCred.password);
-                        session.sendMessage(message);
-                        session.close();
-                        retrySuccess = true;
-
                     }
                     catch (...) {}
 

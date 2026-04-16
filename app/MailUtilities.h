@@ -7,6 +7,12 @@
 #include <Poco/Net/StringPartSource.h>
 #include <Poco/Net/SMTPClientSession.h>
 #include <Poco/Net/SecureSMTPClientSession.h>
+#include <Poco/Net/SSLManager.h>
+#include <Poco/Net/AcceptCertificateHandler.h>
+#include <Poco/Net/Context.h>
+#include <Poco/Net/PrivateKeyPassphraseHandler.h>
+#include <Poco/Net/MailRecipient.h>
+#include <Poco/Timespan.h>
 #include <set>
 #include <ctime>
 #include <queue>
@@ -18,6 +24,7 @@
 #include <variant>
 #include <iostream>
 #include <unordered_set>
+#include <unordered_map>
 #ifndef MAIL_H
 #define MAIL_H
 

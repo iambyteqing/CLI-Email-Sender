@@ -39,7 +39,7 @@ inline bool ProjectDirectoryIsReady(const projectDirectory& pd) {
     return true;
 }
 
-inline bool makedirectory(const std::string& dirpath, const std::string& directory) {
+inline bool makedirectory(const fs::path& dirpath, const std::string& directory) {
     fs::path dir = fs::path(dirpath) / directory;
     std::error_code ec;
     fs::create_directories(dir, ec);

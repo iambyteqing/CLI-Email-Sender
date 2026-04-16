@@ -1,5 +1,6 @@
 #include "MailUtilities.h"
 
+
 std::mutex printMutex;
 std::mutex liveMutex;
 std::mutex failMutex;
@@ -301,6 +302,7 @@ bool extractor() {
     clearConsole(true);
     return true;
 }
+
 bool smtptester() {
     if (!prepareSmtpTesterFiles()) return false;
     fs::path raw = fs::path(parent) / "SMTP TESTER" / "raw.txt";
@@ -318,9 +320,7 @@ bool smtptester() {
         << "\n"
         << "  DO YOU WANT TO PROCEED? (Y/N): ";
     std::cin >> ch;
-    if (ch != 'y' && ch != 'y') {
-        return true;
-    }
+    if (ch != 'y' && ch != 'Y') return true;
 
     if (isFileEmpty(raw)) {
         clearConsole(true);
@@ -331,13 +331,15 @@ bool smtptester() {
             << "  ╠═══════════════════════════════════════╣\n"
             << "  ║  RAW.TXT IS EMPTY                     ║\n"
             << "  ║  UPLOAD DATA AND TRY AGAIN            ║\n"
-            << "  ╚═══════════════════════════════════════╝\n";
+            << "  ╚═══════════════════════════════════════╝\n"
+            << Color::reset;
         return smtptester();
     }
 
     successCount = 0;
     failCount = 0;
     totalTested = 0;
+
     std::ifstream inputFile(raw);
     if (!inputFile) {
         clearConsole(true);
@@ -348,7 +350,8 @@ bool smtptester() {
             << "  ╠═══════════════════════════════════════╣\n"
             << "  ║  RAW.TXT IS NOT ACCESSIBLE            ║\n"
             << "  ║  CHECK FILE AND TRY AGAIN             ║\n"
-            << "  ╚═══════════════════════════════════════╝\n";
+            << "  ╚═══════════════════════════════════════╝\n"
+            << Color::reset;
         return smtptester();
     }
 
@@ -399,11 +402,11 @@ bool smtptester() {
             << "  ╠═══════════════════════════════════════╣\n"
             << "  ║  CHECK RAW.TXT AND TRY AGAIN          ║\n"
             << "  ╚═══════════════════════════════════════╝\n"
-            ;
+            << Color::reset;
         delay(2);
-        clearConsole(true);
         return false;
     }
+
     std::string recipient;
     std::cout
         << Color::brightCyan
@@ -413,8 +416,9 @@ bool smtptester() {
         << "  ║  SMTP(S) LOADED : " << smtps.size() << "\n"
         << "  ╚═══════════════════════════════════════╝\n"
         << "\n"
-        << "  ENTER TEST EMAIL ADDRESS: ";
+        << "  ENTER TEST EMAIL ADDRESS: " << Color::reset;
     std::cin >> recipient;
+
     size_t numThreads = 1;
     if (smtps.size() >= 10) {
         size_t maxThreads = std::thread::hardware_concurrency();
@@ -428,7 +432,7 @@ bool smtptester() {
                 << "  ╠═══════════════════════════════════════╣\n"
                 << "  ║  CPU THREADS : " << maxThreads << "\n"
                 << "  ╚═══════════════════════════════════════╝\n\n"
-                << "  SPECIFY THREADS (MIN 2, MAX " << maxThreads - 2 << "): ";
+                << "  SPECIFY THREADS (MIN 2, MAX " << maxThreads - 2 << "): " << Color::reset;
             std::cin >> numThreads;
             if (std::cin.fail() || numThreads < 2 || numThreads > maxThreads - 2) {
                 std::cin.clear();
@@ -438,8 +442,9 @@ bool smtptester() {
                     << "  ╔═══════════════════════════════════════╗\n"
                     << "  ║      ✘  INVALID THREADS CHOICE        ║\n"
                     << "  ╠═══════════════════════════════════════╣\n"
-                    << "  ║  USE BETWEEN 2 AND " << maxThreads - 1 << " THREADS\n"
-                    << "  ╚═══════════════════════════════════════╝\n";
+                    << "  ║  USE BETWEEN 2 AND " << maxThreads - 2 << " THREADS\n"
+                    << "  ╚═══════════════════════════════════════╝\n"
+                    << Color::reset;
                 delay(2);
                 clearConsole(true);
                 numThreads = 0;
@@ -457,12 +462,11 @@ bool smtptester() {
             << "  ╠═══════════════════════════════════════╣\n"
             << "  ║ CONFIRM YOUR FILES EXIST AND RETRY    ║\n"
             << "  ╚═══════════════════════════════════════╝\n"
-            ;
+            << Color::reset;
         return false;
     }
 
     clearConsole(true);
-
     std::cout
         << Color::brightCyan
         << "  ╔═══════════════════════════════════════╗\n"
@@ -470,27 +474,52 @@ bool smtptester() {
         << "  ╠═══════════════════════════════════════╣\n"
         << "  ║  USING " << numThreads << " THREAD(S)\n"
         << "  ╚═══════════════════════════════════════╝\n"
-        ;
+        << Color::reset;
+
+    Poco::Net::initializeSSL();
+    Poco::Net::SSLManager::InvalidCertificateHandlerPtr ptrHandler(
+        new Poco::Net::AcceptCertificateHandler(false));
+    Poco::Net::Context::Ptr ptrContext(
+        new Poco::Net::Context(Poco::Net::Context::CLIENT_USE, ""));
+    Poco::Net::SSLManager::instance().initializeClient(nullptr, ptrHandler, ptrContext);
+
     std::vector<SMTPCredential> throttled;
     std::mutex throttledMutex;
+
     auto processCredentials = [&](const std::vector<SMTPCredential>& chunk, bool isRetry) {
         for (const auto& cred : chunk) {
             SMTPResult result;
 
             try {
-                Poco::Net::MailMessage message;
-                message.setSender("ECHO MAIL <" + cred.customemail + ">");
-                message.addRecipient(Poco::Net::MailRecipient(
+                Poco::Net::MailMessage* msg = new Poco::Net::MailMessage();
+                msg->setSender("ECHO MAIL <" + cred.customemail + ">");
+                msg->addRecipient(Poco::Net::MailRecipient(
                     Poco::Net::MailRecipient::PRIMARY_RECIPIENT, recipient));
-                message.setSubject("SMTP CONNECTIVITY CONFIRMATION");
-                message.setContent(buildPlainBody(cred), Poco::Net::MailMessage::ENCODING_8BIT);
+                msg->setSubject("SMTP CONNECTIVITY CONFIRMATION");
+                msg->setContent(buildPlainBody(cred), Poco::Net::MailMessage::ENCODING_8BIT);
 
-                Poco::Net::SecureSMTPClientSession session(cred.host, cred.port);
-                session.setTimeout(Poco::Timespan(10, 0));
-                session.login(Poco::Net::SMTPClientSession::AUTH_LOGIN, cred.username, cred.password);
-                session.sendMessage(message);
-                session.close();
-                result = SMTPResult::SUCCESS;
+                try {
+                    Poco::Net::SecureSMTPClientSession session(cred.host, cred.port);
+                    session.setTimeout(Poco::Timespan(10, 0));
+                    if (cred.port == 465) {
+                        session.login(Poco::Net::SMTPClientSession::AUTH_LOGIN,
+                            cred.username, cred.password);
+                    }
+                    else {
+                        session.login();
+                        session.startTLS();
+                        session.login(Poco::Net::SMTPClientSession::AUTH_LOGIN,
+                            cred.username, cred.password);
+                    }
+                    session.sendMessage(*msg);
+                    session.close();
+                    delete msg;
+                    result = SMTPResult::SUCCESS;
+                }
+                catch (...) {
+                    delete msg;
+                    throw;
+                }
 
             }
             catch (Poco::Net::SMTPException& e) {
@@ -515,13 +544,13 @@ bool smtptester() {
                 std::cout
                     << Color::brightGreen
                     << "  ╔═══════════════════════════════════════╗\n"
-                    << "  ║  [" << idx << "]  ✔  SMTP IS ACTIVE    \n"
+                    << "  ║  [" << idx << "]  ✔  SMTP IS ACTIVE\n"
                     << "  ╠═══════════════════════════════════════╣\n"
                     << "  ║  HOST : " << cred.host << "\n"
                     << "  ║  PORT : " << cred.port << "\n"
                     << "  ║  USER : " << cred.username << "\n"
-                    << "  ║  PASS : " << cred.password << "\n"
-                    << "  ╚═══════════════════════════════════════╝\n";
+                    << "  ╚═══════════════════════════════════════╝\n"
+                    << Color::reset;
                 {
                     std::lock_guard<std::mutex> l(liveMutex);
                     liveFile << cred.raw() << "\n";
@@ -535,14 +564,13 @@ bool smtptester() {
                     std::cout
                         << Color::brightRed
                         << "  ╔═══════════════════════════════════════╗\n"
-                        << "  ║  [" << idx << "] ✘  SMTP IS THROTTLED → DEAD  \n"
+                        << "  ║  [" << idx << "] ✘  SMTP THROTTLED → DEAD\n"
                         << "  ╠═══════════════════════════════════════╣\n"
-                        << "  ║  HOST   : " << cred.host << "\n"
-                        << "  ║  PORT   : " << cred.port << "\n"
-                        << "  ║  USER   : " << cred.username << "\n"
-                        << "  ║  PASS   : " << cred.password << "\n"
+                        << "  ║  HOST : " << cred.host << "\n"
+                        << "  ║  PORT : " << cred.port << "\n"
+                        << "  ║  USER : " << cred.username << "\n"
                         << "  ╚═══════════════════════════════════════╝\n"
-                        ;
+                        << Color::reset;
                     {
                         std::lock_guard<std::mutex> l(failMutex);
                         failFile << cred.raw() << "\n";
@@ -550,18 +578,16 @@ bool smtptester() {
                     }
                 }
                 else {
-
                     std::cout
                         << Color::brightYellow
                         << "  ╔═══════════════════════════════════════╗\n"
-                        << "  ║  [" << idx << "] ⚠ SMTP IS THROTTLED  \n"
+                        << "  ║  [" << idx << "] ⚠  SMTP THROTTLED\n"
                         << "  ╠═══════════════════════════════════════╣\n"
                         << "  ║  QUEUED FOR RETRY                     ║\n"
-                        << "  ║  HOST   : " << cred.host << "\n"
-                        << "  ║  USER   : " << cred.username << "\n"
-                        << "  ║  PASS   : " << cred.password << "\n"
+                        << "  ║  HOST : " << cred.host << "\n"
+                        << "  ║  USER : " << cred.username << "\n"
                         << "  ╚═══════════════════════════════════════╝\n"
-                        ;
+                        << Color::reset;
                     {
                         std::lock_guard<std::mutex> l(throttledMutex);
                         throttled.push_back(cred);
@@ -575,14 +601,13 @@ bool smtptester() {
                 std::cout
                     << Color::brightRed
                     << "  ╔═══════════════════════════════════════╗\n"
-                    << "  ║  [" << idx << "] ✘ SMTP IS DEAD \n"
+                    << "  ║  [" << idx << "] ✘  SMTP IS DEAD\n"
                     << "  ╠═══════════════════════════════════════╣\n"
                     << "  ║  HOST : " << cred.host << "\n"
                     << "  ║  PORT : " << cred.port << "\n"
                     << "  ║  USER : " << cred.username << "\n"
-                    << "  ║  PASS : " << cred.password << "\n"
                     << "  ╚═══════════════════════════════════════╝\n"
-                    ;
+                    << Color::reset;
                 {
                     std::lock_guard<std::mutex> l(failMutex);
                     failFile << cred.raw() << "\n";
@@ -597,7 +622,6 @@ bool smtptester() {
         size_t count = std::min(numThreads, list.size());
         size_t chunkSize = list.size() / count;
         std::vector<std::thread> threads;
-
         for (size_t i = 0; i < count; ++i) {
             size_t start = i * chunkSize;
             size_t end = (i == count - 1) ? list.size() : start + chunkSize;
@@ -608,16 +632,17 @@ bool smtptester() {
         };
 
     runThreaded(smtps, false);
+
     if (!throttled.empty()) {
         std::cout
             << Color::brightYellow
             << "\n\n"
             << "  ╔═══════════════════════════════════════╗\n"
-            << "  ║      ⚠ RETESTING THROTTLED SMTPS      ║\n"
+            << "  ║      ⚠  RETESTING THROTTLED SMTPS     ║\n"
             << "  ╠═══════════════════════════════════════╣\n"
-            << "  ║  " << throttled.size() << " ARE QUEUED FOR RETEST.\n"
+            << "  ║  " << throttled.size() << " QUEUED FOR RETEST\n"
             << "  ╚═══════════════════════════════════════╝\n"
-            ;
+            << Color::reset;
         delay(3);
         std::vector<SMTPCredential> retryList = throttled;
         runThreaded(retryList, true);
@@ -625,6 +650,7 @@ bool smtptester() {
 
     liveFile.close();
     failFile.close();
+
     std::cout
         << Color::brightCyan
         << "  ╔═══════════════════════════════════════╗\n"
@@ -633,10 +659,13 @@ bool smtptester() {
         << "  ║  LIVE  : " << successCount << "\n"
         << "  ║  DEAD  : " << failCount << "\n"
         << "  ║  TOTAL : " << totalTested << "\n"
-        << "  ╚═══════════════════════════════════════╝\n";
-    std::cout << Color::brightCyan << "PRESS ENTER TO CONTINUE...";
+        << "  ╚═══════════════════════════════════════╝\n"
+        << Color::reset;
+
+    std::cout << Color::brightCyan << "  PRESS ENTER TO CONTINUE..." << Color::reset;
     std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
     std::cin.get();
     clearConsole(true);
     return successCount > 0;
 }
+

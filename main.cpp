@@ -1,5 +1,6 @@
 #include "app/MailUtilities.h"
 #include "security/license.h"
+
 static bool rootIsset = false;
 
 int homedisplay(std::string exp) {
@@ -269,12 +270,15 @@ void handleSender() {
 }
 
 int main() {
+#ifdef _WIN32
+    SetConsoleOutputCP(65001);
+    SetConsoleCP(65001);
+#endif
 #if defined(__APPLE__) || defined(__unix__)
     printf("\033[8;30;90t");  // 30 rows, 90 columns
 #endif
 
     const unsigned int days = checkLicense();
-    std::cout << days;
     delay(5);
     if (days == -1) {
         clearConsole(true);
@@ -310,7 +314,7 @@ int main() {
     std::cout
         << (days > 10 ? Color::brightCyan : Color::brightYellow)
         << "  ╔═══════════════════════════════════════╗\n"
-        << "  ║    ⚠ LICENSE EXPIRATION INFORMATION   ║\n"
+        << "  ║   ⚠  LICENSE EXPIRATION INFORMATION   ║\n"
         << "  ╠═══════════════════════════════════════╣\n"
         << "  ║  YOUR LICENSE EXPIRES IN " << days << " DAY(S)       \n"
         << "  ╚═══════════════════════════════════════╝\n"
