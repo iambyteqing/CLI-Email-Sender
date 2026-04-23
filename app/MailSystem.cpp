@@ -228,7 +228,7 @@ bool sender(const std::string& type) {
             << "  ║ YOUR DEVICE SUPPORTS UP TO " << maxThreads << " THREADS ║\n"
             << "  ╚═══════════════════════════════════════╝\n"
             << "\n"
-            << "  CHOOSE THREADS (MIN 2, MAX " << maxThreads << "): " << Color::reset;
+            << "  CHOOSE THREADS (MIN 2, MAX " << maxThreads << "): ";
         std::cin >> numThreads;
         if (std::cin.fail() || numThreads < 2 || numThreads > maxThreads) {
             std::cin.clear();
@@ -312,6 +312,43 @@ bool sender(const std::string& type) {
         }
     }
 
+    size_t delaySeconds = 3;
+    std::cout
+        << Color::brightCyan
+        << "  ╔═══════════════════════════════════════╗\n"
+        << "  ║           DELAY CONFIGURATION         ║\n"
+        << "  ╠═══════════════════════════════════════╣\n"
+        << "  ║        SET DELAY SPEED (SECONDS)      ║\n"
+        << "  ╚═══════════════════════════════════════╝\n"
+        << "\n"
+        << "  CHOOSE DELAY (MIN 2, MAX 10): ";
+    std::cin >> delaySeconds;
+    while (std::cin.fail() || delaySeconds < 2 || delaySeconds > 10) {
+        std::cin.clear();
+        std::cin.ignore(10000, '\n');
+        std::cout
+            << Color::brightRed
+            << "  ╔═══════════════════════════════════════╗\n"
+            << "  ║     ✘  INVALID DELAY CHOICE           ║\n"
+            << "  ╠═══════════════════════════════════════╣\n"
+            << "  ║  USE A DELAY BETWEEN 2 AND 10 SECONDS \n"
+            << "  ╚═══════════════════════════════════════╝\n"
+            << Color::reset;
+        delay(3);
+        clearConsole(true);
+        std::cout
+            << Color::brightCyan
+            << "  ╔═══════════════════════════════════════╗\n"
+            << "  ║           DELAY CONFIGURATION         ║\n"
+            << "  ╠═══════════════════════════════════════╣\n"
+            << "  ║        SET DELAY SPEED (SECONDS)      ║\n"
+            << "  ╚═══════════════════════════════════════╝\n"
+            << "\n"
+            << "  CHOOSE DELAY (MIN 2, MAX 10): ";
+        std::cin >> delaySeconds;
+    }
+
+
     clearConsole(true);
     std::cout
         << Color::brightCyan
@@ -322,8 +359,9 @@ bool sender(const std::string& type) {
         << "  ║ SMTP(S)          : " << smtpList.size() << "\n"
         << "  ║ LETTER TYPE      : " << (letterIsHTML ? "HTML" : "PLAIN TEXT") << "\n"
         << "  ║ SESSION TYPE     : " << type << "\n"
-        << "  ║ THREADS IN USE   : " << numThreads << "\n"
         << "  ║ ROTATE EVERY     : " << rotateEvery << " SENDS\n"
+        << "  ║ THREADS IN USE   : " << numThreads << "\n"
+        << "  ║ DELAY PER SEND   : " << delaySeconds << " SECONDS\n"
         << "  ╠═════════════════════════════════════════════╣\n"
         << "  ║   PRESS Q OR q OR ESC TO INTERRUPT          ║\n"
         << "  ╚═════════════════════════════════════════════╝\n\n"
@@ -546,6 +584,11 @@ bool sender(const std::string& type) {
                 {
                     std::lock_guard<std::mutex> lock(printMutex);
                     printSentResult(sentCount, lead, senderName, subject, cred.customemail);
+                }
+                
+                for (size_t i = 0; i < delaySeconds * 10; ++i) {
+                    if (stopRequested) break;
+                    std::this_thread::sleep_for(std::chrono::milliseconds(100));
                 }
 
             }
