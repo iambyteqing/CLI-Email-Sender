@@ -94,53 +94,13 @@ inline bool hasSpecialChar(const std::string& input) {
     return std::regex_search(input, pattern);
 }
 
-inline void clearConsole(const bool isEx = true) {
-
-
+inline void clearConsole() {
 #ifdef _WIN32
     system("cls");
 #else
     system("clear");
     printf("\033[H");  // move cursor to top left after clear
 #endif
-
-    if (isEx) return;
-
-    std::time_t now = std::time(nullptr);
-    std::tm* tm = std::localtime(&now);
-    char dateBuf[32];
-    std::strftime(dateBuf, sizeof(dateBuf), "%02d %b %Y %Z", tm);
-
-#ifdef _WIN32
-    std::string os = "WinOS";
-#elif defined(__APPLE__)
-    std::string os = "macOS";
-#else
-    std::string os = "Linux";
-#endif
-
-    int daysLeft = 30;
-    std::string planStr = std::to_string(daysLeft) + " DAYS LEFT";
-    std::string planColor = daysLeft <= 5
-        ? std::string(Color::brightRed)
-        : daysLeft <= 10
-        ? std::string(Color::brightYellow)
-        : std::string(Color::brightCyan);
-
-    // std::cout
-    //     << Color::brightCyan
-    //     << "  ╔═══════════════════════════════════════════════════════════╗\n"
-    //     << "  ║  ECHO MAIL    ║  MULTITHREADED TOOL   ║     VERSION 1.0   ║\n"
-    //     << "  ╠═══════════════╦═══════════════════════╦═══════════════════╣\n"
-    //     << "  ║  " << std::left << std::setw(13) << os << "║  " << std::setw(19) << dateBuf
-    //     << "  ║    " << planColor << std::setw(15) << planStr << Color::brightCyan << "║\n"
-    //     << "  ╠═══════════════╩═══════════════════════╩═══════════════════╣\n"
-    //     << "  ║  TELEGRAM : TROJANVSL | ECHOVSL                           ║\n"
-    //     << "  ╚═══════════════════════════════════════════════════════════╝\n"
-    //     << "\n"
-    //     << Color::reset;
-
-
 }
 
 inline void delay(int seconds) {

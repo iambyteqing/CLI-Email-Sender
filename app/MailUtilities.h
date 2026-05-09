@@ -40,13 +40,13 @@ enum class SMTPResult { SUCCESS, DEAD, THROTTLED, UNKNOWN };
 inline std::string buildPlainBody(const SMTPCredential& cred) {
     return
         "HELLO FRIEND,\n\n"
-        "THIS IS A SUCCESSFUL CONNECTIVITY TEST FOR SMTP INFO:\n\n"
+        "THIS IS A RESPONSE CONNECTIVITY TEST FOR SMTP:\n\n"
         "SERVER   : " + cred.host + "\n" +
         "PORT NO    : " + std::to_string(cred.port) + "\n" +
         "USERNAME : " + cred.username + "\n" +
         "PASSWORD : " + cred.password + "\n\n"
         "TG: ECHOVSL\n"
-        "OUR REGARDS,\n";
+        "BEST REGARDS,\n";
 }
 bool smtptester();
 bool sorter();
@@ -136,7 +136,15 @@ inline int countSmtps(const fs::path& filepath) {
     }
     return count;
 }
-
+inline size_t countLines(const fs::path& path) {
+    std::ifstream file(path);
+    size_t count = 0;
+    std::string line;
+    while (std::getline(file, line)) {
+        if (!line.empty()) ++count;
+    }
+    return count;
+}
 inline std::string getTimestamp() {
     std::time_t now = std::time(nullptr);
     char buf[20];

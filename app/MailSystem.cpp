@@ -10,7 +10,7 @@
 
 bool sender(const std::string& type) {
     if (!prepareEmailSenderFiles(type)) return false;
-    clearConsole(true);
+    clearConsole();
     char c;
     std::cout
         << Color::brightYellow
@@ -40,7 +40,7 @@ bool sender(const std::string& type) {
 
     if (isFileEmpty(leads) || isFileEmpty(letter) ||
         isFileEmpty(sendernames) || isFileEmpty(subjects) || isFileEmpty(smtpfile)) {
-        clearConsole(true);
+        clearConsole();
         std::cerr
             << Color::brightRed
             << "  ╔═══════════════════════════════════════╗\n"
@@ -89,7 +89,7 @@ bool sender(const std::string& type) {
     }
 
     if (DetectedFile(attachments)) {
-        clearConsole(true);
+        clearConsole();
         std::cout
             << Color::brightCyan
             << "  ╔═══════════════════════════════════════╗\n"
@@ -101,7 +101,7 @@ bool sender(const std::string& type) {
 
         if (c == 'y' || c == 'Y') {
             usingAttachment = true;
-            clearConsole(true);
+            clearConsole();
 
             std::vector<fs::path> files;
             if (!fillContainerForMedia(files, attachments)) return sender(type);
@@ -119,7 +119,7 @@ bool sender(const std::string& type) {
                     << "  ╚═══════════════════════════════════════╝\n"
                     << Color::reset;
                 delay(1);
-                clearConsole(true);
+                clearConsole();
                 listFolderFiles(attachments);
                 std::cout << Color::brightCyan << "  [OPT] CHOOSE ATTACHMENT FILE: " << Color::reset;
                 std::cin >> choice;
@@ -127,7 +127,7 @@ bool sender(const std::string& type) {
 
             attachmentfile = files[choice - 1];
             delay(1);
-            clearConsole(true);
+            clearConsole();
         }
     }
 
@@ -135,7 +135,7 @@ bool sender(const std::string& type) {
     if (!fillContainer(senderNameList, sendernames) ||
         !fillContainer(subjectList, subjects) ||
         !fillContainer(leadList, leads)) {
-        clearConsole(true);
+        clearConsole();
         std::cout
             << Color::brightRed
             << "  ╔═══════════════════════════════════════╗\n"
@@ -187,7 +187,7 @@ bool sender(const std::string& type) {
         }
     }
 
-    clearConsole(true);
+    clearConsole();
 
     if (smtpList.empty()) {
         std::cout
@@ -233,7 +233,7 @@ bool sender(const std::string& type) {
         if (std::cin.fail() || numThreads < 2 || numThreads > maxThreads) {
             std::cin.clear();
             std::cin.ignore(10000, '\n');
-            clearConsole(true);
+            clearConsole();
             std::cout
                 << Color::brightRed
                 << "  ╔═══════════════════════════════════════╗\n"
@@ -243,13 +243,13 @@ bool sender(const std::string& type) {
                 << "  ╚═══════════════════════════════════════╝\n"
                 << Color::reset;
             delay(2);
-            clearConsole(true);
+            clearConsole();
             numThreads = 0;
         }
     } while (numThreads < 2 || numThreads > maxThreads);
 
     if (numThreads == maxThreads) {
-        clearConsole(true);
+        clearConsole();
         std::cout
             << Color::brightYellow
             << "  ╔═══════════════════════════════════════╗\n"
@@ -263,7 +263,7 @@ bool sender(const std::string& type) {
             << "  DO YOU WANT TO CONTINUE? (Y/N): " << Color::reset;
         std::cin >> c;
         if (c != 'y' && c != 'Y') return sender(type);
-        clearConsole(true);
+        clearConsole();
     }
 
     size_t rotateEvery = 0;
@@ -280,7 +280,7 @@ bool sender(const std::string& type) {
         std::cin >> c;
 
         if (c == 'y' || c == 'Y') {
-            clearConsole(true);
+            clearConsole();
             do {
                 std::cout
                     << Color::brightCyan
@@ -295,7 +295,7 @@ bool sender(const std::string& type) {
                 if (std::cin.fail() || rotateEvery < 1) {
                     std::cin.clear();
                     std::cin.ignore(10000, '\n');
-                    clearConsole(true);
+                    clearConsole();
                     std::cout
                         << Color::brightRed
                         << "  ╔═══════════════════════════════════════╗\n"
@@ -305,7 +305,7 @@ bool sender(const std::string& type) {
                         << "  ╚═══════════════════════════════════════╝\n"
                         << Color::reset;
                     delay(1);
-                    clearConsole(true);
+                    clearConsole();
                     rotateEvery = 0;
                 }
             } while (rotateEvery < 1);
@@ -335,7 +335,7 @@ bool sender(const std::string& type) {
             << "  ╚═══════════════════════════════════════╝\n"
             << Color::reset;
         delay(3);
-        clearConsole(true);
+        clearConsole();
         std::cout
             << Color::brightCyan
             << "  ╔═══════════════════════════════════════╗\n"
@@ -349,7 +349,7 @@ bool sender(const std::string& type) {
     }
 
 
-    clearConsole(true);
+    clearConsole();
     std::cout
         << Color::brightCyan
         << "  ╔═════════════════════════════════════════════╗\n"
@@ -370,7 +370,7 @@ bool sender(const std::string& type) {
     std::cout << Color::brightCyan << "  PRESS ENTER TO START..." << Color::reset;
     std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
     std::cin.get();
-    clearConsole(true);
+    clearConsole();
 
     std::cout
         << Color::brightCyan
@@ -585,7 +585,7 @@ bool sender(const std::string& type) {
                     std::lock_guard<std::mutex> lock(printMutex);
                     printSentResult(sentCount, lead, senderName, subject, cred.customemail);
                 }
-                
+
                 for (size_t i = 0; i < delaySeconds * 10; ++i) {
                     if (stopRequested) break;
                     std::this_thread::sleep_for(std::chrono::milliseconds(100));
@@ -759,7 +759,7 @@ bool sender(const std::string& type) {
                 remainingLeads.clear();
             }
             stopRequested = false;
-            clearConsole(true);
+            clearConsole();
             std::cout
                 << Color::brightCyan
                 << "  ╔══════════════════════════════════════════════════╗\n"
@@ -775,7 +775,7 @@ bool sender(const std::string& type) {
 
         }
         else {
-            clearConsole(true);
+            clearConsole();
             std::cout
                 << Color::brightRed
                 << "  ╔══════════════════════════════════════════════════╗\n"

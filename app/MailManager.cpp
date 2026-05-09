@@ -24,7 +24,7 @@ bool sorter() {
     if (!preparesorterfiles()) return false;
     fs::path raw = fs::path(parent) / "SORTER" / "raw.txt";
     fs::path sort = fs::path(parent) / "SORTER" / "sorted.txt";
-    clearConsole(true);
+    clearConsole();
     char ch;
 
     std::cout
@@ -41,7 +41,7 @@ bool sorter() {
         return true;
     }
     if (isFileEmpty(raw)) {
-        clearConsole(true);
+        clearConsole();
         std::cerr
             << Color::brightRed
             << "  ╔═══════════════════════════════════════╗\n"
@@ -55,7 +55,7 @@ bool sorter() {
         return sorter();
     }
     int x;
-    clearConsole(true);
+    clearConsole();
     std::cout
         << Color::brightCyan
         << "  ╔═══════════════════════════════════════╗\n"
@@ -77,16 +77,35 @@ bool sorter() {
         std::cout << Color::brightCyan << "  [OPT] DO YOU WANT DATA SORTED ALPHABETICAL ORDER? (Y/N)\n ";
         std::cin >> c;
         clearConsole();
-        if (c == 'y' || c == 'Y') {
-            container = std::set<std::string>{};
-        }
-        else {
-            container = std::unordered_set<std::string>{};
-        }
-        if (!std::visit([&](auto& col) { return fillContainer(col, raw); }, container)) {
+        // THIS LOGIC DECIDE WHETHER TO USE ORDERED SET OR UNORDERED SET BASED ON USER CHOICE.
+        // IF USER WANTS ALPHABETICAL ORDER WE USE std::set OTHERWISE WE USE std::unordered_set FOR BETTER PERFORMANCE
+        (c == 'y' || c == 'Y') ? container = std::set<std::string>{} : std::unordered_set<std::string>{};
+
+        // FILL THE CHOSEN CONTAINER WITH DATA FROM RAW.TXT AND THEN EXTRACT UNIQUE VALUES TO SORTED.TXT
+        if (!std::visit([&](auto& col) -> bool {
+            return fillContainer(col, raw);
+            }, container)) {
             return false;
         }
+        size_t sizeAfter = std::visit([](auto& col) -> size_t { return col.size(); }, container);
+        size_t totalLines = countLines(raw);
+        size_t duplicatesRemoved = totalLines > sizeAfter ? totalLines - sizeAfter : 0;
         std::visit([&](auto& col) { extractContainer(col, sort); }, container);
+        clearConsole();
+        std::cout
+            << Color::brightCyan
+            << "  ╔═══════════════════════════════════════╗\n"
+            << "  ║            SORTING SUMMARY            ║\n"
+            << "  ╠═══════════════════════════════════════╣\n"
+            << "  ║  DUPLICATES      : " << duplicatesRemoved << "\n"
+            << "  ║  CLEAN EMAILS    : " << sizeAfter << "\n"
+            << "  ║  EMAILS SCANNED  : " << totalLines << "\n"
+            << "  ╚═══════════════════════════════════════╝\n"
+            << Color::reset;
+        std::cout << Color::brightCyan << "PRESS ENTER TO CONTINUE...";
+        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+        std::cin.get();
+        clearConsole();
         return true;
     }
 
@@ -121,46 +140,39 @@ bool sorter() {
         }
         inFile.close();
 
-        fs::path sorterDir = fs::path(parent) / "SORTER" / "domains";
+        fs::path sorterDir = fs::path(parent) / "SORTER" / "DOMAINS";
         fs::create_directories(sorterDir);
         size_t domainCount = 0;
         size_t totalLines = 0;
-        clearConsole(true);
-        std::cout << Color::brightCyan
-            << "\n╔═══════════════════════════════════════════════════╗\n"
-            << "  ║                   SORTER SUMMARY                  ║\n"
-            << "  ╠══════════════════════════╦════════════════════════╣\n"
-            << "     DOMAIN                  ║  EMAIL COUNT            \n"
-            << "  ╠══════════════════════════╬════════════════════════╣\n";
+        clearConsole();
+        std::cout
+            << Color::brightCyan
+            << "  ╔════════════════════════════════════════╗\n"
+            << "  ║  EMAIL GROUPING BY DOMAIN IN PROGRESS  ║\n"
+            << "  ╚════════════════════════════════════════╝\n";
+        delay(2);
         for (const auto& [domain, entries] : domainMap) {
             fs::path domainFile = sorterDir / (domain + ".txt");
             std::ofstream outFile(domainFile, std::ios::app);
-            std::string domainUpper = domain;
-            std::transform(domainUpper.begin(), domainUpper.end(), domainUpper.begin(), ::toupper);
-            if (!outFile.is_open()) {
-                std::cerr << Color::brightRed << "[ERR] SORTER FAILED TO WRITE RESULTS OF " << domainUpper << " TO FILE\n";
-                continue;
-            }
             for (const auto& entry : entries) {
                 outFile << entry << "\n";
             }
             domainCount++;
             totalLines += entries.size();
-            std::cout << Color::brightCyan
-                << "  " << std::left << std::setw(24) << domainUpper
-                << "║  " << std::setw(22) << entries.size() << "\n";
         }
-        std::cout << Color::brightCyan
-            << "  ══════════════════════════╬════════════════════════\n"
-            << "  TOTAL DOMAINS : " << std::left << std::setw(8) << domainCount
-            << "\n"
-            << "  TOTAL EMAILS: " << std::setw(13) << totalLines << "\n"
-            << "  ══════════════════════════╩════════════════════════\n"
-            ;
+        clearConsole();
+        std::cout
+            << Color::brightCyan
+            << "  ╔════════════════════════════════════════╗\n"
+            << "  ║      EMAIL DOMAIN GROUPING SUMMARY     ║\n"
+            << "  ╠════════════════════════════════════════╣\n"
+            << "  ║ TOTAL EMAILS  : " << totalLines << "\n"
+            << "  ║ TOTAL DOMAINS : " << domainCount << "\n"
+            << "  ╚════════════════════════════════════════╝\n" << Color::reset;
         std::cout << Color::brightCyan << "PRESS ENTER TO CONTINUE...";
         std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
         std::cin.get();
-        clearConsole(true);
+        clearConsole();
         return true;
     }
 
@@ -180,7 +192,7 @@ bool extractor() {
     if (!prepareExtractorFiles()) return false;
     fs::path raw = fs::path(parent) / "EXTRACTOR" / "raw.txt";
     fs::path out = fs::path(parent) / "EXTRACTOR" / "extracted.txt";
-    clearConsole(true);
+    clearConsole();
     char ch;
     std::cout
         << Color::brightCyan
@@ -196,7 +208,7 @@ bool extractor() {
         return true;
     }
     if (isFileEmpty(raw)) {
-        clearConsole(true);
+        clearConsole();
         std::cerr
             << Color::brightRed
             << "  ╔═══════════════════════════════════════╗\n"
@@ -217,7 +229,7 @@ bool extractor() {
     std::string data(fileSize, '\0');
     inputfile.read(&data[0], fileSize);
     inputfile.close();
-    clearConsole(true);
+    clearConsole();
     size_t numThreads = 2;
 
     if (fileSize > 2 * 1024 * 1024) {
@@ -241,13 +253,13 @@ bool extractor() {
                 std::cin.ignore(10000, '\n');
                 std::cout << Color::brightRed << "\n[ERR] INVALID INPUT. USE BETWEEN 2 AND " << maxThreads - 2 << " THREADS.\n";
                 delay(2);
-                clearConsole(true);
+                clearConsole();
                 numThreads = 0;
             }
         } while (numThreads < 2 || numThreads > maxThreads - 2);
     }
 
-    clearConsole(true);
+    clearConsole();
     std::cout
         << Color::brightCyan
         << "  ╔═══════════════════════════════════════╗\n"
@@ -287,7 +299,7 @@ bool extractor() {
         outputfile << email << "\n";
     }
     outputfile.close();
-    clearConsole(true);
+    clearConsole();
     std::cout
         << Color::brightCyan
         << "  ╔═══════════════════════════════════════════╗\n"
@@ -299,16 +311,15 @@ bool extractor() {
     std::cout << Color::brightCyan << "PRESS ENTER TO CONTINUE...";
     std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
     std::cin.get();
-    clearConsole(true);
+    clearConsole();
     return true;
 }
-
 bool smtptester() {
     if (!prepareSmtpTesterFiles()) return false;
     fs::path raw = fs::path(parent) / "SMTP TESTER" / "raw.txt";
     fs::path live = fs::path(parent) / "SMTP TESTER" / "live.txt";
     fs::path fail = fs::path(parent) / "SMTP TESTER" / "failed.txt";
-    clearConsole(true);
+    clearConsole();
     char ch;
     std::cout
         << Color::brightCyan
@@ -323,7 +334,7 @@ bool smtptester() {
     if (ch != 'y' && ch != 'Y') return true;
 
     if (isFileEmpty(raw)) {
-        clearConsole(true);
+        clearConsole();
         std::cerr
             << Color::brightRed
             << "  ╔═══════════════════════════════════════╗\n"
@@ -342,7 +353,7 @@ bool smtptester() {
 
     std::ifstream inputFile(raw);
     if (!inputFile) {
-        clearConsole(true);
+        clearConsole();
         std::cerr
             << Color::brightRed
             << "  ╔═══════════════════════════════════════╗\n"
@@ -355,6 +366,7 @@ bool smtptester() {
         return smtptester();
     }
 
+    clearConsole();
     std::vector<SMTPCredential> smtps;
     std::string line;
     while (std::getline(inputFile, line)) {
@@ -370,37 +382,32 @@ bool smtptester() {
                 smtps.push_back({ host, user, pass, from, std::stoi(portStr) });
             }
             catch (...) {
-                std::cout
-                    << Color::brightRed
-                    << "  ╔═══════════════════════════════════════╗\n"
-                    << "  ║      ✘  INVALID SMTP SKIPPED          ║\n"
-                    << "  ╚═══════════════════════════════════════╝\n"
-                    << "  SMTP: " << line << "\n"
+                std::cout << Color::brightRed
+                    << "SKIPPED SMTP: " << line << "\n"
+                    << "BECAUSE OF INVALID PORT.\n"
                     << Color::reset;
-                delay(2);
+                delay(1);
             }
         }
         else {
-            std::cout
-                << Color::brightRed
-                << "  ╔═══════════════════════════════════════╗\n"
-                << "  ║      ✘  INVALID SMTP SKIPPED          ║\n"
-                << "  ╚═══════════════════════════════════════╝\n"
-                << "  SMTP: " << line << "\n"
+            std::cout << Color::brightRed
+                << "SKIPPED SMTP: " << line << "\n"
+                << "BECAUSE OF INVALID SMTP FORMAT.\n"
                 << Color::reset;
-            delay(2);
+            delay(1);
         }
     }
     inputFile.close();
 
+    clearConsole();
     if (smtps.empty()) {
-        clearConsole(true);
+        clearConsole();
         std::cout
             << Color::brightRed
             << "  ╔═══════════════════════════════════════╗\n"
             << "  ║      ✘  NO VALID SMTP ENTRIES         ║\n"
             << "  ╠═══════════════════════════════════════╣\n"
-            << "  ║  CHECK RAW.TXT AND TRY AGAIN          ║\n"
+            << "  ║  CHECK SMTP FORMATS AND TRY AGAIN     ║\n"
             << "  ╚═══════════════════════════════════════╝\n"
             << Color::reset;
         delay(2);
@@ -419,54 +426,55 @@ bool smtptester() {
         << "  ENTER TEST EMAIL ADDRESS: " << Color::reset;
     std::cin >> recipient;
 
-    size_t numThreads = 1;
+    size_t numThreads = 0;
     if (smtps.size() >= 10) {
         size_t maxThreads = std::thread::hardware_concurrency();
-        if (maxThreads <= 2) maxThreads = 4;
-
         do {
             std::cout
                 << Color::brightCyan
                 << "  ╔═══════════════════════════════════════╗\n"
-                << "  ║        MULTITHREADING AVAILABLE       ║\n"
+                << "  ║       RECOMMENDING MULTITHREADING     ║\n"
                 << "  ╠═══════════════════════════════════════╣\n"
                 << "  ║  CPU THREADS : " << maxThreads << "\n"
                 << "  ╚═══════════════════════════════════════╝\n\n"
-                << "  SPECIFY THREADS (MIN 2, MAX " << maxThreads - 2 << "): " << Color::reset;
+                << "  SPECIFY HOW MANY THREADS TO USE: " << Color::reset;
             std::cin >> numThreads;
-            if (std::cin.fail() || numThreads < 2 || numThreads > maxThreads - 2) {
+            if (std::cin.fail() || numThreads < 1 || numThreads > maxThreads) {
+                clearConsole();
                 std::cin.clear();
                 std::cin.ignore(10000, '\n');
                 std::cout
                     << Color::brightRed
                     << "  ╔═══════════════════════════════════════╗\n"
                     << "  ║      ✘  INVALID THREADS CHOICE        ║\n"
-                    << "  ╠═══════════════════════════════════════╣\n"
-                    << "  ║  USE BETWEEN 2 AND " << maxThreads - 2 << " THREADS\n"
                     << "  ╚═══════════════════════════════════════╝\n"
                     << Color::reset;
                 delay(2);
-                clearConsole(true);
+                clearConsole();
                 numThreads = 0;
             }
-        } while (numThreads < 2 || numThreads > maxThreads - 2);
+        } while (numThreads < 1 || numThreads > maxThreads);
     }
-
+    clearConsole();
     std::ofstream liveFile(live, std::ios::app);
     std::ofstream failFile(fail, std::ios::app);
     if (!liveFile || !failFile) {
         std::cout
             << Color::brightRed
-            << "  ╔═══════════════════════════════════════╗\n"
-            << "  ║    ✘  FAILED TO OPEN OUTPUT FILES     ║\n"
-            << "  ╠═══════════════════════════════════════╣\n"
-            << "  ║ CONFIRM YOUR FILES EXIST AND RETRY    ║\n"
-            << "  ╚═══════════════════════════════════════╝\n"
+            << "  ╔═══════════════════════════════════════════╗\n"
+            << "  ║ CONFIRM THESE FILES EXIST AND TRY AGAIN   ║\n"
+            << "  ╠═══════════════════════════════════════════╣\n"
+            << "  ║  1. live.txt:                             ║\n"
+            << "  ║  2. failed.txt:                             ║\n"
+            << "  ╚═══════════════════════════════════════════╝\n"
             << Color::reset;
-        return false;
+        std::cout << Color::brightCyan << "PRESS ENTER TO CONTINUE...";
+        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+        std::cin.get();
+        return smtptester();
     }
 
-    clearConsole(true);
+    clearConsole();
     std::cout
         << Color::brightCyan
         << "  ╔═══════════════════════════════════════╗\n"
@@ -477,39 +485,31 @@ bool smtptester() {
         << Color::reset;
 
     Poco::Net::initializeSSL();
-    Poco::Net::SSLManager::InvalidCertificateHandlerPtr ptrHandler(
-        new Poco::Net::AcceptCertificateHandler(false));
-    Poco::Net::Context::Ptr ptrContext(
-        new Poco::Net::Context(Poco::Net::Context::CLIENT_USE, ""));
+    Poco::Net::SSLManager::InvalidCertificateHandlerPtr ptrHandler(new Poco::Net::AcceptCertificateHandler(false));
+    Poco::Net::Context::Ptr ptrContext(new Poco::Net::Context(Poco::Net::Context::CLIENT_USE, ""));
     Poco::Net::SSLManager::instance().initializeClient(nullptr, ptrHandler, ptrContext);
-
     std::vector<SMTPCredential> throttled;
     std::mutex throttledMutex;
-
     auto processCredentials = [&](const std::vector<SMTPCredential>& chunk, bool isRetry) {
         for (const auto& cred : chunk) {
             SMTPResult result;
 
             try {
                 Poco::Net::MailMessage* msg = new Poco::Net::MailMessage();
-                msg->setSender("ECHO MAIL <" + cred.customemail + ">");
-                msg->addRecipient(Poco::Net::MailRecipient(
-                    Poco::Net::MailRecipient::PRIMARY_RECIPIENT, recipient));
+                msg->setSender("ECHOMAIL <" + cred.customemail + ">");
+                msg->addRecipient(Poco::Net::MailRecipient(Poco::Net::MailRecipient::PRIMARY_RECIPIENT, recipient));
                 msg->setSubject("SMTP CONNECTIVITY CONFIRMATION");
                 msg->setContent(buildPlainBody(cred), Poco::Net::MailMessage::ENCODING_8BIT);
-
                 try {
                     Poco::Net::SecureSMTPClientSession session(cred.host, cred.port);
                     session.setTimeout(Poco::Timespan(10, 0));
                     if (cred.port == 465) {
-                        session.login(Poco::Net::SMTPClientSession::AUTH_LOGIN,
-                            cred.username, cred.password);
+                        session.login(Poco::Net::SMTPClientSession::AUTH_LOGIN, cred.username, cred.password);
                     }
                     else {
                         session.login();
                         session.startTLS();
-                        session.login(Poco::Net::SMTPClientSession::AUTH_LOGIN,
-                            cred.username, cred.password);
+                        session.login(Poco::Net::SMTPClientSession::AUTH_LOGIN, cred.username, cred.password);
                     }
                     session.sendMessage(*msg);
                     session.close();
@@ -524,10 +524,10 @@ bool smtptester() {
             }
             catch (Poco::Net::SMTPException& e) {
                 int code = e.code();
-                if (code == 421 || code == 450 || code == 451 || code == 452)
-                    result = SMTPResult::THROTTLED;
-                else
-                    result = SMTPResult::DEAD;
+                result = (code == 421 || code == 450 || code == 451 || code == 452)
+                    ? SMTPResult::THROTTLED
+                    : SMTPResult::DEAD;
+
             }
             catch (Poco::TimeoutException&) { result = SMTPResult::DEAD; }
             catch (Poco::Net::ConnectionRefusedException&) { result = SMTPResult::DEAD; }
@@ -564,7 +564,7 @@ bool smtptester() {
                     std::cout
                         << Color::brightRed
                         << "  ╔═══════════════════════════════════════╗\n"
-                        << "  ║  [" << idx << "] ✘  SMTP THROTTLED → DEAD\n"
+                        << "  ║  [" << idx << "] ✘  SMTP IS DEAD\n"
                         << "  ╠═══════════════════════════════════════╣\n"
                         << "  ║  HOST : " << cred.host << "\n"
                         << "  ║  PORT : " << cred.port << "\n"
@@ -654,7 +654,7 @@ bool smtptester() {
     std::cout
         << Color::brightCyan
         << "  ╔═══════════════════════════════════════╗\n"
-        << "  ║        TOTAL SMTP TESTS SUMMARY       ║\n"
+        << "  ║     SMTP CONNECTIVITY TEST SUMMARY    ║\n"
         << "  ╠═══════════════════════════════════════╣\n"
         << "  ║  LIVE  : " << successCount << "\n"
         << "  ║  DEAD  : " << failCount << "\n"
@@ -665,7 +665,6 @@ bool smtptester() {
     std::cout << Color::brightCyan << "  PRESS ENTER TO CONTINUE..." << Color::reset;
     std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
     std::cin.get();
-    clearConsole(true);
+    clearConsole();
     return successCount > 0;
 }
-
