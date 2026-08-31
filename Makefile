@@ -52,7 +52,12 @@ ifeq ($(UNAME_S),Darwin)
             -framework CoreFoundation
 
 else ifeq ($(UNAME_S),Linux)
-  EFLAG  += -I/usr/include/jsoncpp
+  EFLAG  = -std=c++20 \
+           -Imodules \
+           -Iapp \
+           -Isecurity \
+           -I/usr/include/jsoncpp
+
   LDFLAGS = -ljsoncpp -lcurl \
             -lPocoNet -lPocoNetSSL -lPocoFoundation
 endif

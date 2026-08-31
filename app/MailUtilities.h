@@ -85,7 +85,7 @@ inline bool prepareSmtpTesterFiles() {
     }
     fs::path smtpTesterDirectory = fs::path(parent) / "SMTP TESTER";
 
-    if (!makeprogramfiles(smtpTesterDirectory, { "raw.txt", "live.txt", "failed.txt" })) {
+    if (!makeprogramfiles(smtpTesterDirectory, { "raw.txt", "live.txt", "testleads.txt","failed.txt" })) {
         std::cerr << Color::brightRed << "[ERR] SMTP TESTER FILES FAILED TO INITIALIZE\n";
         return false;
     }

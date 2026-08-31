@@ -69,8 +69,12 @@ inline bool isFileEmpty(const fs::path& file) {
 }
 
 inline bool DetectedFile(const fs::path& path) {
-    if (!fs::exists(path) || !fs::is_directory(path)) return false;
-    return fs::directory_iterator(path) != fs::end(fs::directory_iterator(path));
+    for (const auto& entry : fs::directory_iterator(path)) {
+        if (entry.is_regular_file()) {
+            return true;
+        }
+    }
+    return false;
 }
 
 inline void listFolderFiles(const fs::path& path) {
@@ -163,8 +167,7 @@ inline bool isHTML(const fs::path& filepath) {
     std::ifstream file(filepath);
     if (!file) return false;
 
-    std::string content((std::istreambuf_iterator<char>(file)),
-        std::istreambuf_iterator<char>());
+    std::string content((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
 
     return content.find("<!DOCTYPE html>") != std::string::npos ||
         content.find("<html") != std::string::npos ||

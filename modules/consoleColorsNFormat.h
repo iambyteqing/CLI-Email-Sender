@@ -13,7 +13,7 @@ struct Color {
     static constexpr std::string_view magenta = "\033[35m";
     static constexpr std::string_view cyan = "\033[36m";
     static constexpr std::string_view white = "\033[37m";
-
+ 
     // Bright Colors
     static constexpr std::string_view brightBlack = "\033[90m";
     static constexpr std::string_view brightRed = "\033[91m";

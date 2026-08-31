@@ -164,25 +164,19 @@ bool sender(const std::string& type) {
                     smtpList.push_back({ host, user, pass, from, std::stoi(portStr) });
                 }
                 catch (...) {
-                    std::cout
-                        << Color::brightRed
-                        << "  ╔═══════════════════════════════════════╗\n"
-                        << "  ║      ✘  INVALID SMTP SKIPPED          ║\n"
-                        << "  ╚═══════════════════════════════════════╝\n"
-                        << "  SMTP: " << line << "\n"
+                    std::cout << Color::brightRed
+                        << "SKIPPED SMTP: " << line << "\n"
+                        << "BECAUSE OF INVALID PORT.\n"
                         << Color::reset;
-                    delay(2);
+                    delay(1);
                 }
             }
             else {
-                std::cout
-                    << Color::brightRed
-                    << "  ╔═══════════════════════════════════════╗\n"
-                    << "  ║      ✘  INVALID SMTP SKIPPED          ║\n"
-                    << "  ╚═══════════════════════════════════════╝\n"
-                    << "  SMTP: " << line << "\n"
+                std::cout << Color::brightRed
+                    << "SKIPPED SMTP: " << line << "\n"
+                    << "BECAUSE OF INVALID SMTP FORMAT.\n"
                     << Color::reset;
-                delay(2);
+                delay(1);
             }
         }
     }
@@ -217,7 +211,7 @@ bool sender(const std::string& type) {
 
     size_t maxThreads = std::thread::hardware_concurrency();
     if (maxThreads == 0) maxThreads = 2;
-    size_t numThreads = 2;
+    size_t numThreads = 0;
 
     do {
         std::cout
@@ -228,43 +222,41 @@ bool sender(const std::string& type) {
             << "  ║ YOUR DEVICE SUPPORTS UP TO " << maxThreads << " THREADS ║\n"
             << "  ╚═══════════════════════════════════════╝\n"
             << "\n"
-            << "  CHOOSE THREADS (MIN 2, MAX " << maxThreads << "): ";
+            << "  CHOOSE THREAD(S) TO USE: ";
         std::cin >> numThreads;
-        if (std::cin.fail() || numThreads < 2 || numThreads > maxThreads) {
+        if (std::cin.fail() || numThreads < 1 || numThreads > maxThreads) {
             std::cin.clear();
             std::cin.ignore(10000, '\n');
             clearConsole();
             std::cout
                 << Color::brightRed
                 << "  ╔═══════════════════════════════════════╗\n"
-                << "  ║     ✘  INVALID THREAD(S) CHOICE       ║\n"
-                << "  ╠═══════════════════════════════════════╣\n"
-                << "  ║  USE BETWEEN 2 AND " << maxThreads << " THREADS\n"
+                << "  ║      ✘  INVALID THREADS CHOICE        ║\n"
                 << "  ╚═══════════════════════════════════════╝\n"
                 << Color::reset;
             delay(2);
             clearConsole();
             numThreads = 0;
         }
-    } while (numThreads < 2 || numThreads > maxThreads);
+    } while (numThreads < 1 || numThreads > maxThreads);
 
-    if (numThreads == maxThreads) {
-        clearConsole();
-        std::cout
-            << Color::brightYellow
-            << "  ╔═══════════════════════════════════════╗\n"
-            << "  ║      ⚠  PERFORMANCE WARNING           ║\n"
-            << "  ╠═══════════════════════════════════════╣\n"
-            << "  ║  YOU ARE USING ALL AVAILABLE THREADS  ║\n"
-            << "  ║  THIS MAY AFFECT SYSTEM PERFORMANCE   ║\n"
-            << "  ║  SPARE AT LEAST 1 THREAD IF POSSIBLE  ║\n"
-            << "  ╚═══════════════════════════════════════╝\n"
-            << "\n"
-            << "  DO YOU WANT TO CONTINUE? (Y/N): " << Color::reset;
-        std::cin >> c;
-        if (c != 'y' && c != 'Y') return sender(type);
-        clearConsole();
-    }
+    // if (numThreads == maxThreads) {
+    //     clearConsole();
+    //     std::cout
+    //         << Color::brightYellow
+    //         << "  ╔═══════════════════════════════════════╗\n"
+    //         << "  ║      ⚠  PERFORMANCE WARNING           ║\n"
+    //         << "  ╠═══════════════════════════════════════╣\n"
+    //         << "  ║  YOU ARE USING ALL AVAILABLE THREADS  ║\n"
+    //         << "  ║  THIS MAY AFFECT SYSTEM PERFORMANCE   ║\n"
+    //         << "  ║  SPARE AT LEAST 1 THREAD IF POSSIBLE  ║\n"
+    //         << "  ╚═══════════════════════════════════════╝\n"
+    //         << "\n"
+    //         << "  DO YOU WANT TO CONTINUE? (Y/N): " << Color::reset;
+    //     std::cin >> c;
+    //     if (c != 'y' && c != 'Y') return sender(type);
+    //     clearConsole();
+    // }
 
     size_t rotateEvery = 0;
     if (smtpList.size() > 1) {
@@ -312,30 +304,9 @@ bool sender(const std::string& type) {
         }
     }
 
-    size_t delaySeconds = 3;
-    std::cout
-        << Color::brightCyan
-        << "  ╔═══════════════════════════════════════╗\n"
-        << "  ║           DELAY CONFIGURATION         ║\n"
-        << "  ╠═══════════════════════════════════════╣\n"
-        << "  ║        SET DELAY SPEED (SECONDS)      ║\n"
-        << "  ╚═══════════════════════════════════════╝\n"
-        << "\n"
-        << "  CHOOSE DELAY (MIN 2, MAX 10): ";
-    std::cin >> delaySeconds;
-    while (std::cin.fail() || delaySeconds < 2 || delaySeconds > 10) {
-        std::cin.clear();
-        std::cin.ignore(10000, '\n');
-        std::cout
-            << Color::brightRed
-            << "  ╔═══════════════════════════════════════╗\n"
-            << "  ║     ✘  INVALID DELAY CHOICE           ║\n"
-            << "  ╠═══════════════════════════════════════╣\n"
-            << "  ║  USE A DELAY BETWEEN 2 AND 10 SECONDS \n"
-            << "  ╚═══════════════════════════════════════╝\n"
-            << Color::reset;
-        delay(3);
-        clearConsole();
+    clearConsole();
+    size_t delaySeconds = 2;
+    do {
         std::cout
             << Color::brightCyan
             << "  ╔═══════════════════════════════════════╗\n"
@@ -344,9 +315,23 @@ bool sender(const std::string& type) {
             << "  ║        SET DELAY SPEED (SECONDS)      ║\n"
             << "  ╚═══════════════════════════════════════╝\n"
             << "\n"
-            << "  CHOOSE DELAY (MIN 2, MAX 10): ";
+            << "  SPECIFY DELAY TIME: " << Color::reset;
         std::cin >> delaySeconds;
-    }
+        if (std::cin.fail() || delaySeconds < 2) {
+            std::cin.clear();
+            std::cin.ignore(10000, '\n');
+            std::cout
+                << Color::brightRed
+                << "  ╔═══════════════════════════════════════════╗\n"
+                << "  ║       ✘  INVALID DELAY CHOICE             ║\n"
+                << "  ╠═══════════════════════════════════════════╣\n"
+                << "  ║ CHOOSE APPORPRIATE DELAY TIME. (MIN: 2)   ║\n"
+                << "  ╚═══════════════════════════════════════════╝\n"
+                << Color::reset;
+            delay(3);
+            clearConsole();
+        }
+    } while (delaySeconds < 2);
 
 
     clearConsole();
@@ -367,11 +352,10 @@ bool sender(const std::string& type) {
         << "  ╚═════════════════════════════════════════════╝\n\n"
         << Color::reset;
 
-    std::cout << Color::brightCyan << "  PRESS ENTER TO START..." << Color::reset;
+    std::cout << Color::brightCyan << "  PRESS ENTER TO CONTINUE..." << Color::reset;
     std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
     std::cin.get();
     clearConsole();
-
     std::cout
         << Color::brightCyan
         << "  ╔═════════════════════════════════════════════╗\n"
@@ -379,16 +363,15 @@ bool sender(const std::string& type) {
         << "  ╚═════════════════════════════════════════════╝\n\n"
         << Color::reset;
 
-    std::atomic<bool>   stopRequested(false);
     std::atomic<int>    sentCount(0);
     std::atomic<int>    failedCount(0);
     std::atomic<int>    deadSmtpCount(0);
+    std::atomic<bool>   stopRequested(false);
     std::atomic<size_t> sendsSinceRotation(0);
-
-    std::mutex smtpMutex, sentMutex, failedMutex,
-        failedSmtpMutex, leadMutex, printMutex, rngMutex;
-    std::vector<std::string> remainingLeads;
     size_t currentSmtpIndex = 0;
+    std::mutex smtpMutex, sentMutex, failedMutex;
+    std::mutex failedSmtpMutex, leadMutex, printMutex, rngMutex;
+    std::vector<std::string> remainingLeads;
 
     std::mt19937 rng(std::random_device{}());
     auto randomPick = [&](const std::vector<std::string>& vec) -> std::string {
@@ -396,27 +379,30 @@ bool sender(const std::string& type) {
         return vec[dist(rng)];
         };
 
-    std::ofstream sentFile(sentleads, std::ios::app);
-    std::ofstream failFile(failedleads, std::ios::app);
-    std::ofstream deadFile(failedsmtp, std::ios::app);
+    std::ofstream sentleadsFile(sentleads, std::ios::app);
+    std::ofstream failedleadsFile(failedleads, std::ios::app);
+    std::ofstream deadSmtpFile(failedsmtp, std::ios::app);
 
-    if (!sentFile || !failFile || !deadFile) {
+    if (!sentleadsFile || !failedleadsFile || !deadSmtpFile) {
         std::cout
             << Color::brightRed
-            << "  ╔══════════════════════════════════════════════════╗\n"
-            << "  ║    ✘  SESSION FAILED TO ACCESS OUTPUT FILES      ║\n"
-            << "  ╠══════════════════════════════════════════════════╣\n"
-            << "  ║   CHECK SENTLEADS, FAILEDLEADS AND DEADSMTPS     ║\n"
-            << "  ╚══════════════════════════════════════════════════╝\n"
+            << "  ╔═══════════════════════════════════════════╗\n"
+            << "  ║ CONFIRM THESE FILES EXIST AND TRY AGAIN   ║\n"
+            << "  ╠═══════════════════════════════════════════╣\n"
+            << "  ║  1. sentleads.txt:                        ║\n"
+            << "  ║  2. failedleads.txt:                      ║\n"
+            << "  ║  3. failedsmtp.txt:                       ║\n"
+            << "  ╚═══════════════════════════════════════════╝\n"
             << Color::reset;
-        return false;
+        std::cout << Color::brightCyan << "PRESS ENTER TO CONTINUE...";
+        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+        std::cin.get();
+        return sender(type);
     }
 
     Poco::Net::initializeSSL();
-    Poco::Net::SSLManager::InvalidCertificateHandlerPtr ptrHandler(
-        new Poco::Net::AcceptCertificateHandler(false));
-    Poco::Net::Context::Ptr ptrContext(
-        new Poco::Net::Context(Poco::Net::Context::CLIENT_USE, ""));
+    Poco::Net::SSLManager::InvalidCertificateHandlerPtr ptrHandler(new Poco::Net::AcceptCertificateHandler(false));
+    Poco::Net::Context::Ptr ptrContext(new Poco::Net::Context(Poco::Net::Context::CLIENT_USE, ""));
     Poco::Net::SSLManager::instance().initializeClient(nullptr, ptrHandler, ptrContext);
 
     auto startKeyListener = [&]() -> std::thread {
@@ -449,8 +435,7 @@ bool sender(const std::string& type) {
         if (c.port == 465) {
             Poco::Net::SecureSMTPClientSession session(c.host, c.port);
             session.setTimeout(Poco::Timespan(10, 0));
-            session.login(Poco::Net::SMTPClientSession::AUTH_LOGIN,
-                c.username, c.password);
+            session.login(Poco::Net::SMTPClientSession::AUTH_LOGIN, c.username, c.password);
             session.sendMessage(message);
             session.close();
         }
@@ -459,8 +444,7 @@ bool sender(const std::string& type) {
             session.setTimeout(Poco::Timespan(10, 0));
             session.login();
             session.startTLS();
-            session.login(Poco::Net::SMTPClientSession::AUTH_LOGIN,
-                c.username, c.password);
+            session.login(Poco::Net::SMTPClientSession::AUTH_LOGIN, c.username, c.password);
             session.sendMessage(message);
             session.close();
         }
@@ -522,27 +506,16 @@ bool sender(const std::string& type) {
             auto prepareMessage = [&](const SMTPCredential& c) -> Poco::Net::MailMessage* {
                 Poco::Net::MailMessage* msg = new Poco::Net::MailMessage();
                 msg->setSender(senderName + " <" + c.customemail + ">");
-                msg->addRecipient(Poco::Net::MailRecipient(
-                    Poco::Net::MailRecipient::PRIMARY_RECIPIENT, lead));
+                msg->addRecipient(Poco::Net::MailRecipient(Poco::Net::MailRecipient::PRIMARY_RECIPIENT, lead));
                 msg->setSubject(subject);
                 if (usingAttachment) {
-                    if (letterIsHTML) {
-                        msg->addContent(new Poco::Net::StringPartSource(
-                            currentLetter, "text/html; charset=UTF-8"),
-                            Poco::Net::MailMessage::ENCODING_8BIT);
-                    }
-                    else {
-                        msg->addContent(new Poco::Net::StringPartSource(
-                            currentLetter, "text/plain; charset=UTF-8"),
-                            Poco::Net::MailMessage::ENCODING_8BIT);
-                    }
-                    msg->addAttachment(attachmentfile.filename().string(),
-                        new Poco::Net::FilePartSource(attachmentfile.string()),
-                        Poco::Net::MailMessage::ENCODING_BASE64);
+                    (letterIsHTML)
+                        ? msg->addContent(new Poco::Net::StringPartSource(currentLetter, "text/html; charset=UTF-8"), Poco::Net::MailMessage::ENCODING_8BIT)
+                        : msg->addContent(new Poco::Net::StringPartSource(currentLetter, "text/plain; charset=UTF-8"), Poco::Net::MailMessage::ENCODING_8BIT);
+                    msg->addAttachment(attachmentfile.filename().string(), new Poco::Net::FilePartSource(attachmentfile.string()), Poco::Net::MailMessage::ENCODING_BASE64);
                 }
                 else {
-                    if (letterIsHTML)
-                        msg->setContentType("text/html; charset=UTF-8");
+                    if (letterIsHTML) msg->setContentType("text/html; charset=UTF-8");
                     msg->setContent(currentLetter, Poco::Net::MailMessage::ENCODING_8BIT);
                 }
                 return msg;
@@ -578,8 +551,8 @@ bool sender(const std::string& type) {
                 }
                 {
                     std::lock_guard<std::mutex> lock(sentMutex);
-                    sentFile << lead << "\n";
-                    sentFile.flush();
+                    sentleadsFile << lead << "\n";
+                    sentleadsFile.flush();
                 }
                 {
                     std::lock_guard<std::mutex> lock(printMutex);
@@ -605,8 +578,8 @@ bool sender(const std::string& type) {
                         smtpList[currentSmtpIndex].username == cred.username) {
                             {
                                 std::lock_guard<std::mutex> dLock(failedSmtpMutex);
-                                deadFile << cred.raw() << "\n";
-                                deadFile.flush();
+                                deadSmtpFile << cred.raw() << "\n";
+                                deadSmtpFile.flush();
                             }
                             ++deadSmtpCount;
                             smtpList.erase(smtpList.begin() + currentSmtpIndex);
@@ -628,7 +601,7 @@ bool sender(const std::string& type) {
                     std::cout
                         << Color::brightRed
                         << "  ╔═══════════════════════════════════════════════════╗\n"
-                        << "  ║            ✘ THIS SMTP IS DEAD AND BENCHED        ║\n"
+                        << "  ║          ✘ THIS SMTP IS DEAD AND BENCHED          ║\n"
                         << "  ╠═══════════════════════════════════════════════════╣\n"
                         << "  ║ TIME : " << getTimestamp() << "\n"
                         << "  ║ HOST : " << cred.host << "\n"
@@ -680,8 +653,8 @@ bool sender(const std::string& type) {
                         }
                         {
                             std::lock_guard<std::mutex> lock(sentMutex);
-                            sentFile << lead << "\n";
-                            sentFile.flush();
+                            sentleadsFile << lead << "\n";
+                            sentleadsFile.flush();
                         }
                         {
                             std::lock_guard<std::mutex> pLock(printMutex);
@@ -692,8 +665,8 @@ bool sender(const std::string& type) {
                         ++failedCount;
                         {
                             std::lock_guard<std::mutex> lock(failedMutex);
-                            failFile << lead << "\n";
-                            failFile.flush();
+                            failedleadsFile << lead << "\n";
+                            failedleadsFile.flush();
                         }
                         {
                             std::lock_guard<std::mutex> pLock(printMutex);
@@ -707,8 +680,8 @@ bool sender(const std::string& type) {
                 ++failedCount;
                 {
                     std::lock_guard<std::mutex> lock(failedMutex);
-                    failFile << lead << "\n";
-                    failFile.flush();
+                    failedleadsFile << lead << "\n";
+                    failedleadsFile.flush();
                 }
                 {
                     std::lock_guard<std::mutex> lock(printMutex);
@@ -722,11 +695,17 @@ bool sender(const std::string& type) {
         size_t count = std::min(numThreads, list.size());
         size_t chunkSize = list.size() / count;
         std::vector<std::thread> threads;
+
         for (size_t i = 0; i < count; ++i) {
             size_t start = i * chunkSize;
             size_t end = (i == count - 1) ? list.size() : start + chunkSize;
             std::vector<std::string> chunk(list.begin() + start, list.begin() + end);
-            threads.emplace_back(sendWorker, std::move(chunk));
+
+            threads.emplace_back([&, chunk = std::move(chunk), i]() {
+                // ── Stagger thread start ──────────────────────────────
+                std::this_thread::sleep_for(std::chrono::milliseconds(i * 500));
+                sendWorker(chunk);
+                });
         }
         for (auto& t : threads) t.join();
         };
@@ -746,7 +725,7 @@ bool sender(const std::string& type) {
             << "  ║  REMAINING LEADS : " << remainingLeads.size() << "\n"
             << "  ╚══════════════════════════════════════════════════╝\n"
             << "\n"
-            << "  DO YOU WANT TO RESUME? (Y/N): " << Color::reset;
+            << "  DO YOU WANT TO RESUME? (Y/N): ";
 
         char rc;
         std::cin >> rc;
@@ -787,9 +766,9 @@ bool sender(const std::string& type) {
         }
     }
 
-    sentFile.close();
-    failFile.close();
-    deadFile.close();
+    sentleadsFile.close();
+    failedleadsFile.close();
+    deadSmtpFile.close();
 
     if (!remainingLeads.empty()) {
         std::cout
