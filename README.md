@@ -32,11 +32,11 @@ A fast, cross-platform CLI email utility written in C++ for sending bulk emails,
 
 ## Platform Support
 
-| Platform | Supported   |
-| -------- | ----------- |
-| macOS    | ✅          |
-| Linux    | ✅          |
-| Windows  | ⚠️ Untested |
+| Platform | Supported |
+| -------- | --------- |
+| macOS    | ✅        |
+| Linux    | ✅        |
+| Windows  | ✅        |
 
 ---
 
