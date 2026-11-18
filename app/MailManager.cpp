@@ -72,7 +72,6 @@ bool sorter() {
 
   if (x == 1) {
     char c;
-    std::variant<std::set<std::string>, std::unordered_set<std::string>> container;
     std::cout << Color::brightCyan << "  [OPT] DO YOU WANT DATA SORTED ALPHABETICAL ORDER? (Y/N)\n ";
     std::cin >> c;
     clearConsole();
@@ -440,14 +439,15 @@ bool smtptester() {
   while (std::getline(inputFile, line)) {
     if (line.empty()) continue;
     std::istringstream ss(line);
-    std::string host, portStr, user, pass, from;
+    std::string host, portStr, user, pass, from, norep;
     if (std::getline(ss, host, '|') &&
         std::getline(ss, portStr, '|') &&
         std::getline(ss, user, '|') &&
         std::getline(ss, pass, '|') &&
-        std::getline(ss, from)) {
+        std::getline(ss, from, '|') &&
+        std::getline(ss, norep)) {
       try {
-        smtps.push_back({host, user, pass, from, std::stoi(portStr)});
+        smtps.push_back({host, user, pass, from, norep, std::stoi(portStr)});
       } catch (...) {
         std::cout << Color::brightRed
                   << "SKIPPED SMTP: " << line << "\n"
@@ -583,12 +583,25 @@ bool smtptester() {
       for (const auto& recipient : testLeads) {
         try {
           Poco::Net::MailMessage* msg = new Poco::Net::MailMessage();
-          msg->setSender("ECHOMAIL <" + cred.customemail + ">");
+          msg->setSender("ECHOMAIL <" + cred.sendermail + ">");
           msg->addRecipient(Poco::Net::MailRecipient(
               Poco::Net::MailRecipient::PRIMARY_RECIPIENT, recipient));
           msg->setSubject("SMTP CONNECTIVITY CONFIRMATION");
-          msg->setContent(buildPlainBody(cred), Poco::Net::MailMessage::ENCODING_8BIT);
+          msg->setDate(Poco::Timestamp());
+          msg->set(Poco::Net::MailMessage::HEADER_MIME_VERSION, "1.0");
+          msg->set("Reply-To", cred.noreply);
+          {
+            auto at = cred.sendermail.find('@');
+            std::string domain = (at == std::string::npos) ? "localhost" : cred.sendermail.substr(at + 1);
 
+            std::string uid = Poco::UUIDGenerator::defaultGenerator().createRandom().toString();
+            std::string cleanUid;
+            cleanUid.reserve(uid.size());
+            for (char ch : uid)
+              if (ch != '-') cleanUid += ch;
+            msg->set("Message-Id", "<" + cleanUid + "@" + domain + ">");
+          }
+          msg->setContent(buildPlainBody(cred), Poco::Net::MailMessage::ENCODING_8BIT);
           try {
             Poco::Net::SecureSMTPClientSession session(cred.host, cred.port);
             session.setTimeout(Poco::Timespan(10, 0));
