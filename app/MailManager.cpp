@@ -166,7 +166,7 @@ bool sorter() {
             << "\n"
             << "  CHOOSE THREADS TO USE: " << Color::reset;
         std::cin >> numThreads;
-        if (std::cin.fail() || numThreads < 1 || numThreads > maxThreads) {
+        if (std::cin.fail() || numThreads < 1) {
           std::cin.clear();
           std::cin.ignore(10000, '\n');
           std::cout
@@ -179,7 +179,7 @@ bool sorter() {
           clearConsole();
           numThreads = 0;
         }
-      } while (numThreads < 1 || numThreads > maxThreads);
+      } while (std::cin.fail() || numThreads < 1);
     }
 
     fs::path sorterDir = fs::path(parent) / "SORTER" / "DOMAINS";
@@ -322,7 +322,7 @@ bool extractor() {
         clearConsole();
         numThreads = 0;
       }
-    } while (numThreads < 1 || numThreads > maxThreads);
+    } while (std::cin.fail() || numThreads < 1);
   }
 
   clearConsole();
@@ -465,7 +465,6 @@ bool smtptester() {
   }
   inputFile.close();
 
-  // ── Load test leads ───────────────────────────────────────────────
   std::vector<std::string> testLeads;
   if (!fillContainer(testLeads, leads)) {
     clearConsole();
@@ -534,7 +533,7 @@ bool smtptester() {
         clearConsole();
         numThreads = 1;
       }
-    } while (numThreads < 1 || numThreads > maxThreads);
+    } while (std::cin.fail() || numThreads < 1);
   }
 
   clearConsole();
@@ -575,7 +574,7 @@ bool smtptester() {
 
   std::vector<SMTPCredential> throttled;
   std::mutex throttledMutex;
-
+  static thread_local std::mt19937 rng{std::random_device{}()};
   auto processCredentials = [&](const std::vector<SMTPCredential>& chunk, bool isRetry) {
     for (const auto& cred : chunk) {
       SMTPResult result = SMTPResult::DEAD;
@@ -584,8 +583,7 @@ bool smtptester() {
         try {
           Poco::Net::MailMessage* msg = new Poco::Net::MailMessage();
           msg->setSender("ECHOMAIL <" + cred.sendermail + ">");
-          msg->addRecipient(Poco::Net::MailRecipient(
-              Poco::Net::MailRecipient::PRIMARY_RECIPIENT, recipient));
+          msg->addRecipient(Poco::Net::MailRecipient(Poco::Net::MailRecipient::PRIMARY_RECIPIENT, recipient));
           msg->setSubject("SMTP CONNECTIVITY CONFIRMATION");
           msg->setDate(Poco::Timestamp());
           msg->set(Poco::Net::MailMessage::HEADER_MIME_VERSION, "1.0");
@@ -595,11 +593,13 @@ bool smtptester() {
             std::string domain = (at == std::string::npos) ? "localhost" : cred.sendermail.substr(at + 1);
 
             std::string uid = Poco::UUIDGenerator::defaultGenerator().createRandom().toString();
+            const std::string& ua = UAgents[std::uniform_int_distribution<std::size_t>(0, UAgents.size() - 1)(rng)];
             std::string cleanUid;
             cleanUid.reserve(uid.size());
             for (char ch : uid)
               if (ch != '-') cleanUid += ch;
             msg->set("Message-Id", "<" + cleanUid + "@" + domain + ">");
+            msg->set("X-Mailer", ua);
           }
           msg->setContent(buildPlainBody(cred), Poco::Net::MailMessage::ENCODING_8BIT);
           try {

@@ -6,10 +6,9 @@
 #ifdef _WIN32
 #include <windows.h>
 #endif
-#include <random>
 
-bool sender(const std::string& type) {
-  if (!prepareEmailSenderFiles(type)) return false;
+bool sender() {
+  if (!prepareEmailSenderFiles()) return false;
   clearConsole();
   char c;
   std::cout
@@ -17,7 +16,7 @@ bool sender(const std::string& type) {
       << "  ╔═══════════════════════════════════════╗\n"
       << "  ║      ⚠  SESSION FILES CHECK           ║\n"
       << "  ╠═══════════════════════════════════════╣\n"
-      << "  ║ CONFIRM " << type << " FILES ARE NOT EMPTY\n"
+      << "  ║  CONFIRM MAILER FILES ARE NOT EMPTY   ║\n"
       << "  ╚═══════════════════════════════════════╝\n"
       << "\n"
       << "  DO YOU WANT TO CONTINUE? (Y/N): " << Color::reset;
@@ -25,15 +24,15 @@ bool sender(const std::string& type) {
   if (c != 'y' && c != 'Y') return true;
 
   fs::path
-      leads = fs::path(parent) / "EMAIL SENDER" / type / "ACTIVE" / "leads.txt",
-      letter = fs::path(parent) / "EMAIL SENDER" / type / "ACTIVE" / "letter.txt",
-      sendernames = fs::path(parent) / "EMAIL SENDER" / type / "ACTIVE" / "sendernames.txt",
-      subjects = fs::path(parent) / "EMAIL SENDER" / type / "ACTIVE" / "subjects.txt",
-      smtpfile = fs::path(parent) / "EMAIL SENDER" / type / "ACTIVE" / "smtps.txt",
-      sentleads = fs::path(parent) / "EMAIL SENDER" / type / "ACTIVE" / "sentleads.txt",
-      failedleads = fs::path(parent) / "EMAIL SENDER" / type / "JUNK" / "failedleads.txt",
-      failedsmtp = fs::path(parent) / "EMAIL SENDER" / type / "JUNK" / "failedsmtp.txt",
-      attachments = fs::path(parent) / "EMAIL SENDER" / type / "ACTIVE" / "ATTACHMENTS",
+      leads = fs::path(parent) / "EMAIL SENDER" / "MAILER" / "ACTIVE" / "leads.txt",
+      letter = fs::path(parent) / "EMAIL SENDER" / "MAILER" / "ACTIVE" / "letter.txt",
+      sendernames = fs::path(parent) / "EMAIL SENDER" / "MAILER" / "ACTIVE" / "sendernames.txt",
+      subjects = fs::path(parent) / "EMAIL SENDER" / "MAILER" / "ACTIVE" / "subjects.txt",
+      smtpfile = fs::path(parent) / "EMAIL SENDER" / "MAILER" / "ACTIVE" / "smtps.txt",
+      sentleads = fs::path(parent) / "EMAIL SENDER" / "MAILER" / "ACTIVE" / "sentleads.txt",
+      failedleads = fs::path(parent) / "EMAIL SENDER" / "MAILER" / "JUNK" / "failedleads.txt",
+      failedsmtp = fs::path(parent) / "EMAIL SENDER" / "MAILER" / "JUNK" / "failedsmtp.txt",
+      attachments = fs::path(parent) / "EMAIL SENDER" / "MAILER" / "ACTIVE" / "ATTACHMENTS",
       attachmentfile = "";
 
   bool usingAttachment = false;
@@ -43,14 +42,13 @@ bool sender(const std::string& type) {
     std::cerr
         << Color::brightRed
         << "  ╔═══════════════════════════════════════╗\n"
-        << "  ║      ✘  SESSION FILES EMPTY           ║\n"
+        << "  ║      ✘ A MAILER FILE IS EMPTY         ║\n"
         << "  ╠═══════════════════════════════════════╣\n"
-        << "  ║ TYPE : " << type << "\n"
-        << "  ║ CHECK YOUR FILES AND TRY AGAIN        ║\n"
+        << "  ║    CHECK YOUR FILES AND TRY AGAIN     ║\n"
         << "  ╚═══════════════════════════════════════╝\n"
         << Color::reset;
     delay(3);
-    return sender(type);
+    return sender();
   }
 
   bool letterIsHTML = isHTML(letter);
@@ -70,22 +68,6 @@ bool sender(const std::string& type) {
   std::string letterContent((std::istreambuf_iterator<char>(letterFile)), std::istreambuf_iterator<char>());
   letterFile.close();
 
-  if (type == "VARIABLE") {
-    if (letterContent.find("{user_email}") == std::string::npos) {
-      std::cout
-          << Color::brightRed
-          << "  ╔═══════════════════════════════════════╗\n"
-          << "  ║      ✘  VARIABLE FLAG MISSING         ║\n"
-          << "  ╠═══════════════════════════════════════╣\n"
-          << "  ║  {user_email} NOT FOUND IN LETTER     ║\n"
-          << "  ║  ADD FLAG TO YOUR LETTER AND RETRY    ║\n"
-          << "  ╚═══════════════════════════════════════╝\n"
-          << Color::reset;
-      delay(3);
-      return sender(type);
-    }
-  }
-
   if (DetectedFile(attachments)) {
     clearConsole();
     std::cout
@@ -102,7 +84,7 @@ bool sender(const std::string& type) {
       clearConsole();
 
       std::vector<fs::path> files;
-      if (!fillContainerForMedia(files, attachments)) return sender(type);
+      if (!fillContainerForMedia(files, attachments)) return sender();
 
       int choice = 0;
       listFolderFiles(attachments);
@@ -214,7 +196,7 @@ bool sender(const std::string& type) {
         << "\n"
         << "  CHOOSE THREAD(S) TO USE: ";
     std::cin >> numThreads;
-    if (std::cin.fail() || numThreads < 1 || numThreads > maxThreads) {
+    if (std::cin.fail() || numThreads < 1) {
       std::cin.clear();
       std::cin.ignore(10000, '\n');
       clearConsole();
@@ -228,7 +210,7 @@ bool sender(const std::string& type) {
       clearConsole();
       numThreads = 0;
     }
-  } while (numThreads < 1 || numThreads > maxThreads);
+  } while (std::cin.fail() || numThreads < 1);
 
   // if (numThreads == maxThreads) {
   //     clearConsole();
@@ -332,7 +314,6 @@ bool sender(const std::string& type) {
       << "  ║ LEAD(S)          : " << leadList.size() << "\n"
       << "  ║ SMTP(S)          : " << smtpList.size() << "\n"
       << "  ║ LETTER TYPE      : " << (letterIsHTML ? "HTML" : "PLAIN TEXT") << "\n"
-      << "  ║ SESSION TYPE     : " << type << "\n"
       << "  ║ ROTATE EVERY     : " << rotateEvery << " SENDS\n"
       << "  ║ THREADS IN USE   : " << numThreads << "\n"
       << "  ║ DELAY PER SEND   : " << delaySeconds << " SECONDS\n"
@@ -386,7 +367,7 @@ bool sender(const std::string& type) {
     std::cout << Color::brightCyan << "PRESS ENTER TO CONTINUE...";
     std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
     std::cin.get();
-    return sender(type);
+    return sender();
   }
 
   Poco::Net::initializeSSL();
@@ -423,13 +404,13 @@ bool sender(const std::string& type) {
   auto sendSession = [&](const SMTPCredential& c, Poco::Net::MailMessage& message) {
     if (c.port == 465) {
       Poco::Net::SecureSMTPClientSession session(c.host, c.port);
-      session.setTimeout(Poco::Timespan(10, 0));
+      session.setTimeout(Poco::Timespan(20, 0));
       session.login(Poco::Net::SMTPClientSession::AUTH_LOGIN, c.username, c.password);
       session.sendMessage(message);
       session.close();
     } else {
       Poco::Net::SecureSMTPClientSession session(c.host, c.port);
-      session.setTimeout(Poco::Timespan(10, 0));
+      session.setTimeout(Poco::Timespan(20, 0));
       session.login();
       session.startTLS();
       session.login(Poco::Net::SMTPClientSession::AUTH_LOGIN, c.username, c.password);
@@ -476,19 +457,16 @@ bool sender(const std::string& type) {
         subject = randomPick(subjectList);
         senderName = randomPick(senderNameList);
       }
-
       std::string currentLetter = letterContent;
-      if (type == "VARIABLE") {
-        size_t pos = 0;
-        while ((pos = currentLetter.find("{user_email}", pos)) != std::string::npos) {
-          currentLetter.replace(pos, 12, lead);
-          pos += lead.size();
-        }
+      size_t pos = 0;
+      while ((pos = currentLetter.find("{user_email}", pos)) != std::string::npos) {
+        currentLetter.replace(pos, 12, lead);
+        pos += lead.size();
       }
 
       bool success = false;
       bool smtpDead = false;
-
+      static thread_local std::mt19937 rng{std::random_device{}()};
       auto prepareMessage = [&](const SMTPCredential& c) -> Poco::Net::MailMessage* {
         Poco::Net::MailMessage* msg = new Poco::Net::MailMessage();
         msg->setSender(senderName + " <" + c.sendermail + ">");
@@ -500,13 +478,15 @@ bool sender(const std::string& type) {
         {
           auto at = c.sendermail.find('@');
           std::string domain = (at == std::string::npos) ? "localhost" : c.sendermail.substr(at + 1);
-
           std::string uid = Poco::UUIDGenerator::defaultGenerator().createRandom().toString();
+          const std::string& ua = UAgents[std::uniform_int_distribution<std::size_t>(0, UAgents.size() - 1)(rng)];
           std::string cleanUid;
           cleanUid.reserve(uid.size());
-          for (char ch : uid)
+          for (char ch : uid) {
             if (ch != '-') cleanUid += ch;
+          }
           msg->set("Message-Id", "<" + cleanUid + "@" + domain + ">");
+          msg->set("X-Mailer", ua);
         }
         if (usingAttachment) {
           (letterIsHTML)
@@ -517,7 +497,6 @@ bool sender(const std::string& type) {
           if (letterIsHTML) msg->setContentType("text/html; charset=UTF-8");
           msg->setContent(currentLetter, Poco::Net::MailMessage::ENCODING_8BIT);
         }
-
         return msg;
       };
 
