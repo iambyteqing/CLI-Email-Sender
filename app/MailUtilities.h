@@ -48,6 +48,38 @@ enum class SMTPResult { SUCCESS,
                         DEAD,
                         THROTTLED,
                         UNKNOWN };
+
+bool smtptester();
+bool sorter();
+bool extractor();
+bool sender();
+inline std::string htmlEscape(const std::string& s) {
+  std::string out;
+  out.reserve(s.size());
+  for (char ch : s) {
+    switch (ch) {
+      case '&':
+        out += "&amp;";
+        break;
+      case '<':
+        out += "&lt;";
+        break;
+      case '>':
+        out += "&gt;";
+        break;
+      case '"':
+        out += "&quot;";
+        break;
+      case '\'':
+        out += "&#39;";
+        break;
+      default:
+        out += ch;
+        break;
+    }
+  }
+  return out;
+}
 inline std::string buildPlainBody(const SMTPCredential& cred) {
   return "HELLO THERE,\n\n"
          "THIS IS A CONNECTIVITY TEST RESPONSE FOR THE SMTP:\n\n"
@@ -58,10 +90,177 @@ inline std::string buildPlainBody(const SMTPCredential& cred) {
          "\n\n"
          "BEST REGARDS,\n";
 }
-bool smtptester();
-bool sorter();
-bool extractor();
-bool sender();
+inline std::string buildHtmlBody(const SMTPCredential& cred) {
+  const std::string host = htmlEscape(cred.host);
+  const std::string portStr = htmlEscape(std::to_string(cred.port));
+  const std::string user = htmlEscape(cred.username);
+
+  return R"(<!doctype html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SMTP Connectivity Test</title>
+  </head>
+  <body
+    style="
+      margin: 0;
+      padding: 0;
+      background-color: #f4f6f8;
+      font-family: Arial, Helvetica, sans-serif;
+      color: #333333;
+    "
+  >
+    <table
+      role="presentation"
+      width="100%"
+      cellpadding="0"
+      cellspacing="0"
+      border="0"
+      style="background-color: #f4f6f8; padding: 24px 0"
+    >
+      <tr>
+        <td align="center">
+          <table
+            role="presentation"
+            width="600"
+            cellpadding="0"
+            cellspacing="0"
+            border="0"
+            style="
+              width: 600px;
+              max-width: 600px;
+              background-color: #ffffff;
+              border-radius: 8px;
+              overflow: hidden;
+              box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+            "
+          >
+            <tr>
+              <td
+                align="center"
+                style="
+                  background-color: #2c5f8a;
+                  color: #ffffff;
+                  padding: 24px 16px;
+                  font-size: 18px;
+                  font-weight: bold;
+                  letter-spacing: 0.5px;
+                "
+              >
+                THIS IS A CONNECTIVITY TEST RESPONSE FOR THE SMTP
+              </td>
+            </tr>
+            <tr>
+              <td
+                style="
+                  padding: 24px 32px 8px 32px;
+                  font-size: 15px;
+                  line-height: 1.5;
+                "
+              ></td>
+            </tr>
+            <tr>
+              <td style="padding: 8px 32px 8px 32px">
+                <table
+                  role="presentation"
+                  width="100%"
+                  cellpadding="0"
+                  cellspacing="0"
+                  border="0"
+                  style="border-collapse: collapse; font-size: 14px"
+                >
+                  <tr>
+                    <td
+                      style="
+                        width: 140px;
+                        padding: 12px 16px;
+                        background-color: #f0f4f8;
+                        border: 1px solid #d8e1ea;
+                        font-weight: bold;
+                        color: #2c5f8a;
+                      "
+                    >
+                      SERVER
+                    </td>
+                    <td
+                      style="
+                        padding: 12px 16px;
+                        border: 1px solid #d8e1ea;
+                        color: #333333;
+                      "
+                    >
+                      )" +
+         host + R"(
+                    </td>
+                  </tr>
+                  <tr>
+                    <td
+                      style="
+                        width: 140px;
+                        padding: 12px 16px;
+                        background-color: #f0f4f8;
+                        border: 1px solid #d8e1ea;
+                        font-weight: bold;
+                        color: #2c5f8a;
+                      "
+                    >
+                      PORT NO
+                    </td>
+                    <td
+                      style="
+                        padding: 12px 16px;
+                        border: 1px solid #d8e1ea;
+                        color: #333333;
+                      "
+                    >
+                      )" +
+         portStr + R"(
+                    </td>
+                  </tr>
+                  <tr>
+                    <td
+                      style="
+                        width: 140px;
+                        padding: 12px 16px;
+                        background-color: #f0f4f8;
+                        border: 1px solid #d8e1ea;
+                        font-weight: bold;
+                        color: #2c5f8a;
+                      "
+                    >
+                      USERNAME
+                    </td>
+                    <td
+                      style="
+                        padding: 12px 16px;
+                        border: 1px solid #d8e1ea;
+                        color: #333333;
+                      "
+                    >
+                      )" +
+         user + R"(
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+            <tr>
+              <td
+                style="
+                  padding: 24px 32px 32px 32px;
+                  font-size: 15px;
+                  line-height: 1.5;
+                "
+              ></td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>)";
+}
 inline bool preparesorterfiles() {
   if (!makedirectory(parent, "SORTER")) {
     std::cerr << Color::brightRed << "[ERR] SORTER FOLDER FAILED TO INITIALIZE\n";

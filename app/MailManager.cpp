@@ -385,6 +385,7 @@ bool smtptester() {
   fs::path live = fs::path(parent) / "SMTP TESTER" / "live.txt";
   fs::path fail = fs::path(parent) / "SMTP TESTER" / "failed.txt";
   fs::path leads = fs::path(parent) / "SMTP TESTER" / "testleads.txt";
+  bool useHTML = false;
   clearConsole();
   char ch;
   std::cout
@@ -398,6 +399,16 @@ bool smtptester() {
       << "  DO YOU WANT TO PROCEED? (Y/N): ";
   std::cin >> ch;
   if (ch != 'y' && ch != 'Y') return true;
+  clearConsole();
+  std::cout
+      << Color::brightCyan
+      << "  ╔═══════════════════════════════════════╗\n"
+      << "  ║       USE HTML SMTP TEXT LETTER?      ║\n"
+      << "  ╚═══════════════════════════════════════╝\n"
+      << "\n"
+      << "  PROCEED? (Y/N): ";
+  std::cin >> ch;
+  useHTML = (ch != 'y' && ch != 'Y') ? false : true;
 
   if (isFileEmpty(raw) || isFileEmpty(leads)) {
     clearConsole();
@@ -601,7 +612,13 @@ bool smtptester() {
             msg->set("Message-Id", "<" + cleanUid + "@" + domain + ">");
             msg->set("X-Mailer", ua);
           }
-          msg->setContent(buildPlainBody(cred), Poco::Net::MailMessage::ENCODING_8BIT);
+          if (useHTML) {
+            msg->setContentType("text/html; charset=UTF-8");
+            msg->setContent(buildHtmlBody(cred), Poco::Net::MailMessage::ENCODING_8BIT);
+          } else {
+            msg->setContentType("text/plain; charset=UTF-8");
+            msg->setContent(buildPlainBody(cred), Poco::Net::MailMessage::ENCODING_8BIT);
+          }
           try {
             Poco::Net::SecureSMTPClientSession session(cred.host, cred.port);
             session.setTimeout(Poco::Timespan(10, 0));
