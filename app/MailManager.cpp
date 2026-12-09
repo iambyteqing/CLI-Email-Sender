@@ -519,7 +519,7 @@ bool smtptester() {
           << "  ╚═══════════════════════════════════════╝\n\n"
           << "  SPECIFY HOW MANY THREADS TO USE: ";
       std::cin >> numThreads;
-      if (std::cin.fail() || numThreads < 1 || numThreads > maxThreads) {
+      if (std::cin.fail() || numThreads < 1) {
         clearConsole();
         std::cin.clear();
         std::cin.ignore(10000, '\n');
@@ -539,21 +539,21 @@ bool smtptester() {
   clearConsole();
   std::ofstream liveFile(live, std::ios::app);
   std::ofstream failFile(fail, std::ios::app);
-  if (!liveFile || !failFile) {
-    std::cout
-        << Color::brightRed
-        << "  ╔═══════════════════════════════════════════╗\n"
-        << "  ║ CONFIRM THESE FILES EXIST AND TRY AGAIN   ║\n"
-        << "  ╠═══════════════════════════════════════════╣\n"
-        << "  ║  1. live.txt                              ║\n"
-        << "  ║  2. failed.txt                            ║\n"
-        << "  ╚═══════════════════════════════════════════╝\n"
-        << Color::reset;
-    std::cout << Color::brightCyan << "  PRESS ENTER TO CONTINUE..." << Color::reset;
-    std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-    std::cin.get();
-    return smtptester();
-  }
+  // if (!liveFile || !failFile) {
+  //   std::cout
+  //       << Color::brightRed
+  //       << "  ╔═══════════════════════════════════════════╗\n"
+  //       << "  ║ CONFIRM THESE FILES EXIST AND TRY AGAIN   ║\n"
+  //       << "  ╠═══════════════════════════════════════════╣\n"
+  //       << "  ║  1. live.txt                              ║\n"
+  //       << "  ║  2. failed.txt                            ║\n"
+  //       << "  ╚═══════════════════════════════════════════╝\n"
+  //       << Color::reset;
+  //   std::cout << Color::brightCyan << "  PRESS ENTER TO CONTINUE..." << Color::reset;
+  //   std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+  //   std::cin.get();
+  //   return smtptester();
+  // }
 
   clearConsole();
   std::cout
